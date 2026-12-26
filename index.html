@@ -24,8 +24,11 @@
         </header>
 
         <nav class="tabs">
-            <button class="tab-btn" id="tab-rocket" onclick="switchTab('rocket')">🚀 РАКЕТА</button>
             <button class="tab-btn active" id="tab-upgrade" onclick="switchTab('upgrade')">❄️ АПГРЕЙД</button>
+            <button class="tab-btn" id="tab-rocket" onclick="switchTab('rocket')">🚀 РАКЕТА</button>
+            <button class="tab-btn" id="tab-mines" onclick="switchTab('mines')">💣 МИНЫ</button>
+            <button class="tab-btn" id="tab-coin" onclick="switchTab('coin')">🪙 МОНЕТКА</button>
+            <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 КУБИК</button>
         </nav>
 
         <main class="game-card" id="screen-upgrade">
@@ -38,26 +41,22 @@
                     </div>
                 </div>
             </div>
-
             <div class="multipliers">
                 <button class="mult-btn" onclick="setMultiplier(1.5, 60, this)">x1.5</button>
                 <button class="mult-btn" onclick="setMultiplier(2.0, 45, this)">x2.0</button>
                 <button class="mult-btn" onclick="setMultiplier(5.0, 18, this)">x5.0</button>
                 <button class="mult-btn active" onclick="setMultiplier(10, 9, this)">x10</button>
             </div>
-
             <div class="input-box">
                 <span>⭐</span>
-                <input type="number" id="bet-input" value="10" min="1" placeholder="Сумма ставки">
+                <input type="number" id="bet-input" value="10" min="1">
             </div>
-
             <div class="quick-bets">
-                <button class="quick-btn" onclick="setBet(10)">10</button>
-                <button class="quick-btn" onclick="setBet(50)">50</button>
-                <button class="quick-btn" onclick="setBet(100)">100</button>
-                <button class="quick-btn" onclick="setBet('all')">ВСЁ</button>
+                <button class="quick-btn" onclick="setBet('bet-input', 10)">10</button>
+                <button class="quick-btn" onclick="setBet('bet-input', 50)">50</button>
+                <button class="quick-btn" onclick="setBet('bet-input', 100)">100</button>
+                <button class="quick-btn" onclick="setBet('bet-input', 'all')">ВСЁ</button>
             </div>
-
             <button class="btn-action" onclick="spinUpgrade()">❄️ КРУТИТЬ АПГРЕЙД</button>
             <div class="status-msg" id="upgrade-status"></div>
         </main>
@@ -69,25 +68,94 @@
             </div>
             <div class="input-box">
                 <span>⭐</span>
-                <input type="number" id="rocket-bet" value="10" min="1" placeholder="Ставка на ракету">
+                <input type="number" id="rocket-bet" value="10" min="1">
+            </div>
+            <div class="quick-bets">
+                <button class="quick-btn" onclick="setBet('rocket-bet', 10)">10</button>
+                <button class="quick-btn" onclick="setBet('rocket-bet', 50)">50</button>
+                <button class="quick-btn" onclick="setBet('rocket-bet', 100)">100</button>
+                <button class="quick-btn" onclick="setBet('rocket-bet', 'all')">ВСЁ</button>
             </div>
             <button class="btn-action" id="rocket-btn" onclick="toggleRocket()">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
             <div class="status-msg" id="rocket-status"></div>
+        </section>
+
+        <section class="game-card hidden" id="screen-mines">
+            <div class="mines-info">
+                <span>Бомб: <b>3</b></span>
+                <span class="mines-mult-badge" id="mines-mult">x1.00</span>
+            </div>
+            <div class="mines-grid" id="mines-grid"></div>
+            <div class="input-box">
+                <span>⭐</span>
+                <input type="number" id="mines-bet" value="10" min="1">
+            </div>
+            <button class="btn-action" id="mines-btn" onclick="handleMinesBtn()">💣 НАЧАТЬ ИГРУ</button>
+            <div class="status-msg" id="mines-status"></div>
+        </section>
+
+        <section class="game-card hidden" id="screen-coin">
+            <div class="coin-stage">
+                <div class="coin-disc" id="coin-disc">❄️</div>
+            </div>
+            <div class="coin-choice">
+                <button class="choice-btn active" id="pick-heads" onclick="pickCoinSide('heads')">❄️ ЛЁД (x1.95)</button>
+                <button class="choice-btn" id="pick-tails" onclick="pickCoinSide('tails')">🔥 ОГОНЬ (x1.95)</button>
+            </div>
+            <div class="input-box">
+                <span>⭐</span>
+                <input type="number" id="coin-bet" value="10" min="1">
+            </div>
+            <div class="quick-bets">
+                <button class="quick-btn" onclick="setBet('coin-bet', 10)">10</button>
+                <button class="quick-btn" onclick="setBet('coin-bet', 50)">50</button>
+                <button class="quick-btn" onclick="setBet('coin-bet', 100)">100</button>
+                <button class="quick-btn" onclick="setBet('coin-bet', 'all')">ВСЁ</button>
+            </div>
+            <button class="btn-action" onclick="flipCoin()">🪙 ПОДБРОСИТЬ МОНЕТУ</button>
+            <div class="status-msg" id="coin-status"></div>
+        </section>
+
+        <section class="game-card hidden" id="screen-dice">
+            <div class="dice-stats">
+                <div class="dice-box">
+                    <span class="dice-lbl">ШАНС</span>
+                    <b id="dice-chance-val">50%</b>
+                </div>
+                <div class="dice-box">
+                    <span class="dice-lbl">МНОЖИТЕЛЬ</span>
+                    <b id="dice-mult-val" style="color:#22d3ee;">x1.96</b>
+                </div>
+            </div>
+            <div class="dice-result-num" id="dice-roll-num">50</div>
+            <input type="range" id="dice-slider" min="5" max="90" value="50" oninput="updateDiceSlider(this.value)">
+            <div class="input-box" style="margin-top:14px;">
+                <span>⭐</span>
+                <input type="number" id="dice-bet" value="10" min="1">
+            </div>
+            <div class="quick-bets">
+                <button class="quick-btn" onclick="setBet('dice-bet', 10)">10</button>
+                <button class="quick-btn" onclick="setBet('dice-bet', 50)">50</button>
+                <button class="quick-btn" onclick="setBet('dice-bet', 100)">100</button>
+                <button class="quick-btn" onclick="setBet('dice-bet', 'all')">ВСЁ</button>
+            </div>
+            <button class="btn-action" onclick="rollDice()">🎲 БРОСИТЬ (≤ <span id="dice-target">50</span>)</button>
+            <div class="status-msg" id="dice-status"></div>
         </section>
     </div>
 
     <div class="modal-overlay" id="redeem-modal">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-title">🎁 Активация промокода</div>
+                <div class="modal-title">🎁 Промокод</div>
                 <button class="close-btn" onclick="closeModals()">×</button>
             </div>
-            <p class="modal-desc">Введи зимний промокод от админа, чтобы зачислить звёзды на баланс:</p>
+            <p class="modal-desc">Введи код от админа для зачисления звёзд:</p>
             <div class="input-box">
                 <span>🎟️</span>
-                <input type="text" id="promo-input" placeholder="Например: KZ1000-4821">
+                <input type="text" id="promo-input" placeholder="KZ1000-4821">
             </div>
-            <button class="btn-mint" onclick="redeemPromo()">АКТИВИРОВАТЬ ЗВЁЗДЫ</button>
+            <button class="btn-mint" onclick="redeemPromo()">АКТИВИРОВАТЬ</button>
             <div class="status-msg" id="redeem-status"></div>
         </div>
     </div>
@@ -98,12 +166,12 @@
                 <div class="modal-title">🔐 Доступ владельца</div>
                 <button class="close-btn" onclick="closeModals()">×</button>
             </div>
-            <p class="modal-desc">Введи секретный пароль администратора:</p>
+            <p class="modal-desc">Введи пароль:</p>
             <div class="input-box">
                 <span>🔑</span>
                 <input type="password" id="admin-pass-input" placeholder="Пароль">
             </div>
-            <button class="btn-action" onclick="checkAdminPass()">ВОЙТИ В МЕНЮ ВЫДАЧИ</button>
+            <button class="btn-action" onclick="checkAdminPass()">ВОЙТИ</button>
             <div class="status-msg" id="pass-status"></div>
         </div>
     </div>
@@ -111,7 +179,7 @@
     <div class="modal-overlay" id="admin-modal">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-title">👑 Меню выдачи звёзд</div>
+                <div class="modal-title">👑 Выдача звёзд</div>
                 <button class="close-btn" onclick="closeModals()">×</button>
             </div>
             <p class="modal-desc">Впиши сумму звёзд и нажми «Выдать код»:</p>
@@ -125,6 +193,7 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="core.js"></script>
+    <script src="games.js"></script>
 </body>
 </html>
