@@ -1,132 +1,267 @@
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) {
-    tg.expand();
-    tg.setHeaderColor('#071324');
+// 1. АПГРЕЙД
+let currentMult = 10;
+let currentChance = 9;
+let currentRotation = 0;
+
+function setMultiplier(mult, chance, btn) {
+    currentMult = mult;
+    currentChance = chance;
+    document.querySelectorAll('.mult-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('chance-text').textContent = chance + '%';
+    const deg = Math.round((chance / 100) * 360);
+    document.getElementById('wheel-ring').style.background =
+        'conic-gradient(#22d3ee 0deg ' + deg + 'deg, rgba(15, 23, 42, 0.85) ' + deg + 'deg 360deg)';
 }
 
-let balance = Number(localStorage.getItem('kuziq_balance') || 0);
-let usedCodes = JSON.parse(localStorage.getItem('kuziq_used_codes') || '[]');
-
-function updateBalanceUI() {
-    document.getElementById('user-balance').textContent = balance.toLocaleString('ru-RU');
-    localStorage.setItem('kuziq_balance', balance);
-}
-updateBalanceUI();
-
-function setBet(inputId, val) {
-    const input = document.getElementById(inputId);
-    input.value = val === 'all' ? balance : val;
-}
-
-function switchTab(tab) {
-    const tabs = ['upgrade', 'rocket', 'mines', 'coin', 'dice'];
-    for (let i = 0; i < tabs.length; i++) {
-        const t = tabs[i];
-        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-        document.getElementById('screen-' + t).classList.toggle('hidden', t !== tab);
-    }
-}
-
-let clickCount = 0;
-let clickTimer = null;
-
-document.getElementById('secret-logo').addEventListener('click', function() {
-    clickCount++;
-    clearTimeout(clickTimer);
-    clickTimer = setTimeout(function() { clickCount = 0; }, 2000);
-    if (clickCount >= 5) {
-        clickCount = 0;
-        document.getElementById('admin-pass-input').value = '';
-        document.getElementById('pass-status').textContent = '';
-        document.getElementById('pass-modal').classList.add('open');
-    }
-});
-
-function checkAdminPass() {
-    const pass = document.getElementById('admin-pass-input').value.trim();
-    if (pass === 'Demyankiselevkuzi') {
-        closeModals();
-        document.getElementById('admin-modal').classList.add('open');
-    } else {
-        document.getElementById('pass-status').style.color = '#f87171';
-        document.getElementById('pass-status').textContent = '❌ Неверный пароль!';
-    }
-}
-
-function generatePromoCode() {
-    const amount = Math.max(1, Number(document.getElementById('admin-stars-input').value) || 0);
-    const pin = Math.floor(1000 + Math.random() * 9000);
-    const code = 'KZ' + amount + '-' + pin;
-    document.getElementById('generated-code').textContent = code;
-    document.getElementById('copy-hint').textContent = 'Код создан! Нажми на него, чтобы скопировать 📋';
-}
-
-function copyCode() {
-    const code = document.getElementById('generated-code').textContent;
-    if (navigator.clipboard) navigator.clipboard.writeText(code);
-    document.getElementById('copy-hint').textContent = '✅ Скопировано: ' + code;
-}
-
-function openRedeemModal() {
-    document.getElementById('promo-input').value = '';
-    document.getElementById('redeem-status').textContent = '';
-    document.getElementById('redeem-modal').classList.add('open');
-}
-
-function redeemPromo() {
-    const raw = document.getElementById('promo-input').value.trim().toUpperCase();
-    const statusEl = document.getElementById('redeem-status');
-    const match = raw.match(/^KZ(\d+)-(\d{4})$/);
-    if (!match) {
-        statusEl.style.color = '#f87171';
-        statusEl.textContent = '❌ Неверный формат промокода!';
+function spinUpgrade() {
+    const bet = Number(document.getElementById('bet-input').value);
+    const status = document.getElementById('upgrade-status');
+    if (bet <= 0 || bet > balance) {
+        status.style.color = '#f87171';
+        status.textContent = 'Недостаточно звёзд!';
         return;
     }
-    if (usedCodes.includes(raw)) {
-        statusEl.style.color = '#f87171';
-        statusEl.textContent = '⚠️ Этот промокод уже активирован!';
-        return;
-    }
-    const reward = Number(match[1]);
-    balance += reward;
-    usedCodes.push(raw);
-    localStorage.setItem('kuziq_used_codes', JSON.stringify(usedCodes));
+    balance -= bet;
     updateBalanceUI();
-    statusEl.style.color = '#4ade80';
-    statusEl.textContent = '🎉 Начислено +' + reward.toLocaleString('ru-RU') + ' ⭐!';
+    status.textContent = '';
+
+    const win = Math.random() * 100 < currentChance;
+    const winSectorDeg = (currentChance / 100) * 360;
+    const targetAngle = win ? Math.random() * (winSectorDeg - 4) + 2 : winSectorDeg + 10 + Math.random() * (340 - winSectorDeg);
+
+    currentRotation += 1440 + (360 - targetAngle) - (currentRotation % 360);
+    document.getElementById('wheel-ring').style.transform = 'rotate(' + currentRotation + 'deg)';
+
+    setTimeout(function() {
+        if (win) {
+            const prize = Math.round(bet * currentMult);
+            balance += prize;
+            updateBalanceUI();
+            status.style.color = '#4ade80';
+            status.textContent = '❄️ Победа! +' + prize.toLocaleString('ru-RU') + ' ⭐';
+        } else {
+            status.style.color = '#f87171';
+            status.textContent = 'Не повезло! Попробуй ещё ❄️';
+        }
+    }, 2250);
 }
 
-function closeModals() {
-    document.querySelectorAll('.modal-overlay').forEach(function(m) { m.classList.remove('open'); });
-}
+// 2. РАКЕТА
+let rocketInterval = null;
+let rocketRunning = false;
+let rocketMult = 1.00;
+let rocketCrashPoint = 1.00;
+let activeRocketBet = 0;
 
-const canvas = document.getElementById('snow-canvas');
-const ctx = canvas.getContext('2d');
-let width = canvas.width = window.innerWidth;
-let height = canvas.height = window.innerHeight;
+function toggleRocket() {
+    const btn = document.getElementById('rocket-btn');
+    const status = document.getElementById('rocket-status');
+    const multDisplay = document.getElementById('rocket-mult');
 
-const flakes = Array.from({ length: 55 }, function() {
-    return { x: Math.random() * width, y: Math.random() * height, r: Math.random() * 2.8 + 1, s: Math.random() * 1.1 + 0.4 };
-});
+    if (!rocketRunning) {
+        const bet = Number(document.getElementById('rocket-bet').value);
+        if (bet <= 0 || bet > balance) {
+            status.style.color = '#f87171';
+            status.textContent = 'Недостаточно звёзд!';
+            return;
+        }
+        balance -= bet;
+        updateBalanceUI();
+        activeRocketBet = bet;
+        rocketRunning = true;
+        rocketMult = 1.00;
+        rocketCrashPoint = Number((1 + Math.random() * 3.5).toFixed(2));
+        status.textContent = '';
+        btn.textContent = '💰 ЗАБРАТЬ ВЫИГРЫШ';
 
-function drawSnow() {
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
-    ctx.beginPath();
-    for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.s;
-        f.x += Math.sin(f.y * 0.015) * 0.4;
-        if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+        rocketInterval = setInterval(function() {
+            rocketMult = Number((rocketMult + 0.04).toFixed(2));
+            multDisplay.textContent = rocketMult.toFixed(2) + 'x';
+            if (rocketMult >= rocketCrashPoint) {
+                clearInterval(rocketInterval);
+                rocketRunning = false;
+                btn.textContent = '🚀 ЗАПУСТИТЬ РАКЕТУ';
+                status.style.color = '#f87171';
+                status.textContent = '💥 Улетела на ' + rocketCrashPoint.toFixed(2) + 'x!';
+            }
+        }, 120);
+    } else {
+        clearInterval(rocketInterval);
+        rocketRunning = false;
+        const win = Math.round(activeRocketBet * rocketMult);
+        balance += win;
+        updateBalanceUI();
+        btn.textContent = '🚀 ЗАПУСТИТЬ РАКЕТУ';
+        status.style.color = '#4ade80';
+        status.textContent = '❄️ Успел! +' + win.toLocaleString('ru-RU') + ' ⭐';
     }
-    ctx.fill();
-    requestAnimationFrame(drawSnow);
 }
-drawSnow();
 
-window.addEventListener('resize', function() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-});
+// 3. МИНЫ
+let minesActive = false;
+let minesBetAmount = 0;
+let minesBombs = new Array();
+let minesOpened = 0;
+let minesCurrentMult = 1.00;
+
+function renderMinesBoard(revealAll) {
+    const grid = document.getElementById('mines-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 25; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mine-cell';
+        if (revealAll && minesBombs.includes(i)) {
+            cell.classList.add('bomb');
+            cell.textContent = '💣';
+        }
+        cell.onclick = function() { clickMineCell(i, cell); };
+        grid.appendChild(cell);
+    }
+}
+renderMinesBoard(false);
+
+function handleMinesBtn() {
+    const status = document.getElementById('mines-status');
+    const btn = document.getElementById('mines-btn');
+
+    if (!minesActive) {
+        const bet = Number(document.getElementById('mines-bet').value);
+        if (bet <= 0 || bet > balance) {
+            status.style.color = '#f87171';
+            status.textContent = 'Недостаточно звёзд!';
+            return;
+        }
+        balance -= bet;
+        updateBalanceUI();
+        minesBetAmount = bet;
+        minesActive = true;
+        minesOpened = 0;
+        minesCurrentMult = 1.00;
+        minesBombs = new Array();
+        while (minesBombs.length < 3) {
+            const r = Math.floor(Math.random() * 25);
+            if (!minesBombs.includes(r)) minesBombs.push(r);
+        }
+        renderMinesBoard(false);
+        document.getElementById('mines-mult').textContent = 'x1.00';
+        btn.textContent = '💰 ЗАБРАТЬ (' + bet + ' ⭐)';
+        status.textContent = '';
+    } else if (minesOpened > 0) {
+        minesActive = false;
+        const win = Math.round(minesBetAmount * minesCurrentMult);
+        balance += win;
+        updateBalanceUI();
+        renderMinesBoard(true);
+        btn.textContent = '💣 НАЧАТЬ ИГРУ';
+        status.style.color = '#4ade80';
+        status.textContent = '❄️ Выигрыш: +' + win.toLocaleString('ru-RU') + ' ⭐!';
+    }
+}
+
+function clickMineCell(idx, cell) {
+    if (!minesActive || cell.classList.contains('safe')) return;
+    const status = document.getElementById('mines-status');
+    const btn = document.getElementById('mines-btn');
+
+    if (minesBombs.includes(idx)) {
+        minesActive = false;
+        renderMinesBoard(true);
+        btn.textContent = '💣 НАЧАТЬ ИГРУ';
+        status.style.color = '#f87171';
+        status.textContent = '💥 Бум! Вы попали на мину.';
+    } else {
+        cell.classList.add('safe');
+        cell.textContent = '💎';
+        minesOpened++;
+        minesCurrentMult = Number((1 + minesOpened * 0.24).toFixed(2));
+        document.getElementById('mines-mult').textContent = 'x' + minesCurrentMult.toFixed(2);
+        btn.textContent = '💰 ЗАБРАТЬ (' + Math.round(minesBetAmount * minesCurrentMult) + ' ⭐)';
+    }
+}
+
+// 4. МОНЕТКА
+let selectedCoinSide = 'heads';
+let coinSpinning = false;
+
+function pickCoinSide(side) {
+    selectedCoinSide = side;
+    document.getElementById('pick-heads').classList.toggle('active', side === 'heads');
+    document.getElementById('pick-tails').classList.toggle('active', side === 'tails');
+}
+
+function flipCoin() {
+    if (coinSpinning) return;
+    const bet = Number(document.getElementById('coin-bet').value);
+    const status = document.getElementById('coin-status');
+    const disc = document.getElementById('coin-disc');
+
+    if (bet <= 0 || bet > balance) {
+        status.style.color = '#f87171';
+        status.textContent = 'Недостаточно звёзд!';
+        return;
+    }
+
+    balance -= bet;
+    updateBalanceUI();
+    coinSpinning = true;
+    status.textContent = '';
+    disc.classList.add('flipping');
+
+    setTimeout(function() {
+        disc.classList.remove('flipping');
+        coinSpinning = false;
+        const result = Math.random() < 0.5 ? 'heads' : 'tails';
+        disc.textContent = result === 'heads' ? '❄️' : '🔥';
+
+        if (result === selectedCoinSide) {
+            const win = Math.round(bet * 1.95);
+            balance += win;
+            updateBalanceUI();
+            status.style.color = '#4ade80';
+            status.textContent = '🎉 Угадал! +' + win.toLocaleString('ru-RU') + ' ⭐';
+        } else {
+            status.style.color = '#f87171';
+            status.textContent = 'Не выпало! Попробуй снова ❄️';
+        }
+    }, 700);
+}
+
+// 5. КУБИК
+function updateDiceSlider(val) {
+    document.getElementById('dice-chance-val').textContent = val + '%';
+    document.getElementById('dice-target').textContent = val;
+    document.getElementById('dice-mult-val').textContent = 'x' + (98 / Number(val)).toFixed(2);
+}
+
+function rollDice() {
+    const bet = Number(document.getElementById('dice-bet').value);
+    const chance = Number(document.getElementById('dice-slider').value);
+    const status = document.getElementById('dice-status');
+    const rollDisplay = document.getElementById('dice-roll-num');
+
+    if (bet <= 0 || bet > balance) {
+        status.style.color = '#f87171';
+        status.textContent = 'Недостаточно звёзд!';
+        return;
+    }
+
+    balance -= bet;
+    updateBalanceUI();
+
+    const rolled = Math.floor(Math.random() * 100) + 1;
+    rollDisplay.textContent = rolled;
+
+    if (rolled <= chance) {
+        const win = Math.round(bet * (98 / chance));
+        balance += win;
+        updateBalanceUI();
+        rollDisplay.style.color = '#4ade80';
+        status.style.color = '#4ade80';
+        status.textContent = '🎲 Выпало ' + rolled + '! +' + win.toLocaleString('ru-RU') + ' ⭐';
+    } else {
+        rollDisplay.style.color = '#f87171';
+        status.style.color = '#f87171';
+        status.textContent = 'Выпало ' + rolled + ' (нужно ≤ ' + chance + ')';
+    }
+}
