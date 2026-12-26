@@ -1,186 +1,60 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KUZIQ ROCKET</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-        body {
-            background: #090a16;
-            color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            overflow: hidden;
-            touch-action: none;
-        }
-        canvas { display: block; width: 100vw; height: 100vh; }
-        #ui {
-            position: absolute; top: 15px; left: 15px; right: 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 18px; font-weight: bold; pointer-events: none;
-        }
-        .badge {
-            background: rgba(255, 255, 255, 0.12);
-            padding: 8px 14px; border-radius: 20px;
-            backdrop-filter: blur(5px);
-        }
-        #overlay {
-            position: absolute; inset: 0;
-            background: rgba(9, 10, 22, 0.85);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 20px; z-index: 10;
-        }
-        h1 { font-size: 32px; margin-bottom: 10px; color: #ffbe0b; }
-        p { font-size: 16px; color: #ccc; margin-bottom: 25px; max-width: 300px; }
-        button {
-            background: linear-gradient(45deg, #ff006e, #ffbe0b);
-            border: none; color: #fff; font-size: 18px; font-weight: bold;
-            padding: 15px 35px; border-radius: 30px; cursor: pointer;
-            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
-        }
-        button:active { transform: scale(0.96); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KUZIQ PLAY</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0b0e17;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#131826;border-bottom:1px solid #1f273d}
+.logo{font-weight:900;font-size:18px}.logo span{color:#ffb703}
+.bal{display:flex;align-items:center;gap:8px;background:#1c2336;padding:6px 12px;border-radius:12px;border:1px solid #2b3552;font-weight:800;color:#ffd166}
+.add{background:#2ec4b6;color:#0b0e17;border:none;font-weight:900;padding:3px 8px;border-radius:8px;cursor:pointer}
+.tabs{display:flex;gap:8px;padding:12px 16px}
+.tab{flex:1;padding:12px;border-radius:12px;border:1px solid #222b42;background:#131826;color:#8d99ae;font-weight:700;cursor:pointer;text-align:center}
+.tab.act{background:linear-gradient(135deg,#ff9f1c,#ffbf69);color:#0b0e17;border:none}
+.card{margin:0 16px 16px;background:#131826;border-radius:20px;padding:18px;border:1px solid #1f273d;flex:1;display:flex;flex-direction:column}
+.scr{position:relative;height:200px;background:radial-gradient(circle at bottom,#1b264f 0%,#0b0e17 80%);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #25304d;margin-bottom:16px}
+.mult{font-size:44px;font-weight:900;z-index:2}.mult.bad{color:#ef233c}.mult.ok{color:#2ec4b6}
+.rkt{position:absolute;font-size:42px;bottom:20px;left:25px;transition:transform .1s linear;z-index:1}
+.st{font-size:13px;color:#8d99ae;margin-top:4px;z-index:2;text-align:center}
+.row{background:#0b0e17;border:1px solid #25304d;border-radius:12px;display:flex;align-items:center;padding:0 12px;margin-bottom:10px}
+.inp{width:100%;background:transparent;border:none;color:#fff;font-size:16px;font-weight:800;padding:12px 0;outline:none}
+.qb{display:flex;gap:6px;margin-bottom:14px}
+.q{flex:1;background:#1c2336;border:1px solid #2b3552;color:#fff;padding:8px 0;border-radius:10px;font-weight:700;cursor:pointer}
+.btn{width:100%;padding:16px;border-radius:14px;border:none;font-size:16px;font-weight:900;cursor:pointer;text-transform:uppercase;background:linear-gradient(90deg,#ff9f1c,#ff5400);color:#fff}
+.btn.out{background:linear-gradient(90deg,#2ec4b6,#06d6a0);color:#0b0e17}
+.btn:disabled{opacity:.5}
+.hid{display:none!important}
+.wh-w{position:relative;width:185px;height:185px;margin:6px auto 14px;display:flex;align-items:center;justify-content:center}
+.wh{width:100%;height:100%;border-radius:50%;background:conic-gradient(#2ec4b6 0deg 172deg,#1c2336 172deg 360deg);display:flex;align-items:center;justify-content:center;transition:transform 2.5s cubic-bezier(.15,.85,.25,1);border:4px solid #2b3552}
+.wh-i{width:136px;height:136px;border-radius:50%;background:#131826;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ptr{position:absolute;top:-10px;font-size:24px;color:#ffbe0b;z-index:5}
+.ch{font-size:28px;font-weight:900;color:#2ec4b6}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.mb{background:#1c2336;border:1px solid #2b3552;color:#fff;padding:10px 0;border-radius:10px;font-weight:800;cursor:pointer}
+.mb.act{background:#2ec4b6;color:#0b0e17;border-color:#2ec4b6}
+.tst{text-align:center;font-size:14px;font-weight:700;min-height:22px;margin-top:10px}
+</style>
 </head>
 <body>
-    <div id="ui">
-        <div class="badge">Счёт: <span id="score">0</span></div>
-        <div class="badge">Рекорд: <span id="best">0</span></div>
-    </div>
-
-    <div id="overlay">
-        <h1 id="title">🚀 KUZIQ ROCKET</h1>
-        <p id="desc">Веди пальцем по экрану, уклоняйся от метеоритов и собирай звёзды!</p>
-        <button id="startBtn">ПОЛЕТЕЛИ!</button>
-    </div>
-
-    <canvas id="game"></canvas>
-
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-
-        const canvas = document.getElementById('game');
-        const ctx = canvas.getContext('2d');
-        const scoreEl = document.getElementById('score');
-        const bestEl = document.getElementById('best');
-        const overlay = document.getElementById('overlay');
-        const titleEl = document.getElementById('title');
-        const descEl = document.getElementById('desc');
-        const startBtn = document.getElementById('startBtn');
-
-        let W, H;
-        function resize() {
-            W = canvas.width = window.innerWidth;
-            H = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        let bestScore = localStorage.getItem('kuziq_best') || 0;
-        bestEl.textContent = bestScore;
-
-        let playing = false;
-        let score = 0;
-        let speed = 4;
-        let rocket = { x: W / 2, y: H - 120, r: 22 };
-        let items = [];
-        let starsBg = Array.from({ length: 50 }, () => ({
-            x: Math.random() * W, y: Math.random() * H, s: Math.random() * 2 + 1
-        }));
-
-        function moveRocket(clientX) {
-            if (!playing) return;
-            rocket.x = Math.max(rocket.r, Math.min(W - rocket.r, clientX));
-        }
-
-        window.addEventListener('touchmove', e => moveRocket(e.touches[0].clientX));
-        window.addEventListener('touchstart', e => moveRocket(e.touches[0].clientX));
-        window.addEventListener('mousemove', e => moveRocket(e.clientX));
-
-        function startGame() {
-            score = 0;
-            speed = 4.5;
-            items = [];
-            rocket.x = W / 2;
-            scoreEl.textContent = 0;
-            playing = true;
-            overlay.style.display = 'none';
-            loop();
-        }
-
-        startBtn.addEventListener('click', startGame);
-
-        function gameOver() {
-            playing = false;
-            if (score > bestScore) {
-                bestScore = score;
-                localStorage.setItem('kuziq_best', bestScore);
-                bestEl.textContent = bestScore;
-            }
-            titleEl.textContent = '💥 БУМ!';
-            descEl.textContent = `Ты набрал ${score} очков! Попробуй побить рекорд.`;
-            startBtn.textContent = 'ИГРАТЬ ЕЩЁ РАЗ';
-            overlay.style.display = 'flex';
-        }
-
-        function spawn() {
-            if (Math.random() < 0.045) {
-                const isStar = Math.random() < 0.35;
-                items.push({
-                    x: Math.random() * (W - 40) + 20,
-                    y: -30,
-                    r: isStar ? 16 : 22,
-                    type: isStar ? 'star' : 'rock'
-                });
-            }
-        }
-
-        function loop() {
-            if (!playing) return;
-            ctx.fillStyle = '#090a16';
-            ctx.fillRect(0, 0, W, H);
-
-            ctx.fillStyle = '#ffffff55';
-            starsBg.forEach(st => {
-                st.y += speed * 0.4;
-                if (st.y > H) { st.y = 0; st.x = Math.random() * W; }
-                ctx.fillRect(st.x, st.y, st.s, st.s);
-            });
-
-            spawn();
-            speed += 0.002;
-
-            ctx.font = '38px serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🚀', rocket.x, rocket.y);
-
-            for (let i = items.length - 1; i >= 0; i--) {
-                let it = items[i];
-                it.y += speed;
-                ctx.font = it.type === 'star' ? '28px serif' : '36px serif';
-                ctx.fillText(it.type === 'star' ? '⭐' : '☄️', it.x, it.y);
-
-                let dist = Math.hypot(rocket.x - it.x, rocket.y - it.y);
-                if (dist < rocket.r + it.r - 6) {
-                    if (it.type === 'star') {
-                        score += 10;
-                        scoreEl.textContent = score;
-                        items.splice(i, 1);
-                        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                        continue;
-                    } else {
-                        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                        gameOver();
-                        return;
-                    }
-                }
-                if (it.y > H + 40) items.splice(i, 1);
-            }
-
-            requestAnimationFrame(loop);
-        }
-    </script>
+<div class="hdr"><div class="logo">KUZIQ<span>PLAY</span></div><div class="bal">⭐ <span id="b">100</span> <button class="add" id="bon">+50</button></div></div>
+<div class="tabs"><button class="tab act" id="t1">🚀 РАКЕТА</button><button class="tab" id="t2">⚡ АПГРЕЙД</button></div>
+<div class="card" id="v1">
+<div class="scr"><div class="mult" id="cm">1.00x</div><div class="st" id="cs">Сделай ставку и забери до взрыва</div><div class="rkt" id="rk">🚀</div></div>
+<div class="row"><span style="margin-right:8px">⭐</span><input type="number" id="cb" class="inp" value="10" min="1"></div>
+<div class="qb"><button class="q" data-t="cb" data-v="10">10</button><button class="q" data-t="cb" data-v="25">25</button><button class="q" data-t="cb" data-v="50">50</button><button class="q" data-t="cb" data-v="all">ВСЁ</button></div>
+<button class="btn" id="cbtn">ПОСТАВИТЬ И ВЗЛЕТЕТЬ</button>
+</div>
+<div class="card hid" id="v2">
+<div class="wh-w"><div class="ptr">▼</div><div class="wh" id="wh"><div class="wh-i"><div class="ch" id="uch">48%</div><div style="font-size:11px;color:#8d99ae">ШАНС</div></div></div></div>
+<div class="mg"><button class="mb" data-m="1.5" data-c="65">x1.5</button><button class="mb act" data-m="2" data-c="48">x2.0</button><button class="mb" data-m="5" data-c="19">x5.0</button><button class="mb" data-m="10" data-c="9">x10</button></div>
+<div class="row"><span style="margin-right:8px">⭐</span><input type="number" id="ub" class="inp" value="10" min="1"></div>
+<div class="qb"><button class="q" data-t="ub" data-v="10">10</button><button class="q" data-t="ub" data-v="50">50</button><button class="q" data-t="ub" data-v="100">100</button><button class="q" data-t="ub" data-v="all">ВСЁ</button></div>
+<button class="btn" id="ubtn">КРУТИТЬ АПГРЕЙД</button>
+<div class="tst" id="ures"></div>
+</div>
+<script>let bal=parseInt(localStorage.getItem('kz_s'));if(isNaN(bal))bal=100;const bEl=document.getElementById('b');function setB(v){bal=Math.max(0,Math.floor(v));bEl.textContent=bal;localStorage.setItem('kz_s',bal)}setB(bal);document.getElementById('bon').onclick=()=>{if(bal<20)setB(bal+50)};document.querySelectorAll('.q').forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.t);i.value=x.dataset.v==='all'?bal:x.dataset.v});const t1=document.getElementById('t1'),t2=document.getElementById('t2'),v1=document.getElementById('v1'),v2=document.getElementById('v2');t1.onclick=()=>{t1.classList.add('act');t2.classList.remove('act');v1.classList.remove('hid');v2.classList.add('hid')};t2.onclick=()=>{t2.classList.add('act');t1.classList.remove('act');v2.classList.remove('hid');v1.classList.add('hid')};let fly=false,m=1,cp=1,ab=0,tm=null;const cbtn=document.getElementById('cbtn'),cm=document.getElementById('cm'),cs=document.getElementById('cs'),rk=document.getElementById('rk');cbtn.onclick=()=>{if(!fly){const bet=parseInt(document.getElementById('cb').value);if(!bet||bet<=0||bet>bal){cs.textContent='Недостаточно звёзд!';return}setB(bal-bet);ab=bet;m=1;cp=Math.random()<.15?1.05:+(1.1+Math.random()*4.5).toFixed(2);fly=true;cm.className='mult';cs.textContent='Ракета летит...';cbtn.className='btn out';cbtn.textContent='ЗАБРАТЬ '+bet+' ⭐';tm=setInterval(()=>{m=+(m+.03*(m*.6)).toFixed(2);cm.textContent=m.toFixed(2)+'x';cbtn.textContent='ЗАБРАТЬ '+Math.floor(ab*m)+' ⭐';rk.style.transform='translate('+Math.min(200,(m-1)*60)+'px,-'+Math.min(110,(m-1)*35)+'px)';if(m>=cp){clearInterval(tm);fly=false;cm.className='mult bad';cm.textContent='💥 '+cp.toFixed(2)+'x';cs.textContent='Взрыв! Ставка сгорела.';cbtn.className='btn';cbtn.textContent='ПОСТАВИТЬ И ВЗЛЕТЕТЬ';rk.style.transform='translate(0,0)'}},80)}else{clearInterval(tm);fly=false;const w=Math.floor(ab*m);setB(bal+w);cm.className='mult ok';cs.textContent='Вы забрали +'+w+' ⭐!';cbtn.className='btn';cbtn.textContent='ПОСТАВИТЬ И ВЗЛЕТЕТЬ';rk.style.transform='translate(0,0)'}};let tm2=2,wc=48,sp=false,td=0;const wh=document.getElementById('wh'),uch=document.getElementById('uch'),ubtn=document.getElementById('ubtn'),ures=document.getElementById('ures');document.querySelectorAll('.mb').forEach(x=>x.onclick=()=>{if(sp)return;tm2=parseFloat(x.dataset.m);wc=parseInt(x.dataset.c);document.querySelectorAll('.mb').forEach(y=>y.classList.remove('act'));x.classList.add('act');uch.textContent=wc+'%';const d=(wc/100)*360;wh.style.background='conic-gradient(#2ec4b6 0deg '+d+'deg,#1c2336 '+d+'deg 360deg)'});ubtn.onclick=()=>{if(sp)return;const bet=parseInt(document.getElementById('ub').value);if(!bet||bet<=0||bet>bal){ures.style.color='#ef233c';ures.textContent='Недостаточно звёзд!';return}setB(bal-bet);sp=true;ubtn.disabled=true;ures.textContent='Крутим...';ures.style.color='#8d99ae';const win=(Math.random()*100)<=wc,wd=(wc/100)*360,sa=win?(Math.random()*(wd-4)+2):(wd+Math.random()*(360-wd-4)+2),tr=360-sa;td+=1440+(tr-(td%360)+360)%360;wh.style.transform='rotate('+td+'deg)';setTimeout(()=>{sp=false;ubtn.disabled=false;if(win){const p=Math.floor(bet*tm2);setB(bal+p);ures.style.color='#2ec4b6';ures.textContent='ПОБЕДА! +'+p+' ⭐'}else{ures.style.color='#ef233c';ures.textContent='Не повезло!'}},2600)};</script>
 </body>
 </html>
