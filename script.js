@@ -265,3 +265,7 @@ function rollDice() {
         status.textContent = 'Выпало ' + rolled + ' (нужно ≤ ' + chance + ')';
     }
 }
+<script src="core.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
