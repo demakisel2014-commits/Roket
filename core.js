@@ -1,7 +1,7 @@
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
     tg.expand();
-    tg.setHeaderColor('#071324');
+    tg.setHeaderColor('#081224');
 }
 
 let balance = Number(localStorage.getItem('kuziq_balance') || 0);
@@ -18,13 +18,34 @@ function setBet(inputId, val) {
     input.value = val === 'all' ? balance : val;
 }
 
-function switchTab(tab) {
-    const tabs = ['upgrade', 'rocket', 'mines', 'coin', 'dice'];
-    for (let i = 0; i < tabs.length; i++) {
-        const t = tabs[i];
-        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-        document.getElementById('screen-' + t).classList.toggle('hidden', t !== tab);
+function openGame(name) {
+    document.getElementById('lobby-view').classList.add('hidden');
+    document.getElementById('game-view').classList.remove('hidden');
+    const games = ['upgrade', 'rocket', 'mines', 'coin', 'dice'];
+    for (let i = 0; i < games.length; i++) {
+        document.getElementById('screen-' + games[i]).classList.toggle('hidden', games[i] !== name);
     }
+}
+
+function backToLobby() {
+    document.getElementById('game-view').classList.add('hidden');
+    document.getElementById('lobby-view').classList.remove('hidden');
+}
+
+function openTopupModal() {
+    closeModals();
+    document.getElementById('topup-modal').classList.add('open');
+}
+
+function openAdminTg() {
+    if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink('https://t.me');
+    }
+}
+
+function switchToRedeem() {
+    closeModals();
+    openRedeemModal();
 }
 
 let clickCount = 0;
@@ -105,8 +126,8 @@ const ctx = canvas.getContext('2d');
 let width = canvas.width = window.innerWidth;
 let height = canvas.height = window.innerHeight;
 
-const flakes = Array.from({ length: 55 }, function() {
-    return { x: Math.random() * width, y: Math.random() * height, r: Math.random() * 2.8 + 1, s: Math.random() * 1.1 + 0.4 };
+const flakes = Array.from({ length: 50 }, function() {
+    return { x: Math.random() * width, y: Math.random() * height, r: Math.random() * 2.6 + 1, s: Math.random() * 1.1 + 0.4 };
 });
 
 function drawSnow() {
@@ -125,8 +146,3 @@ function drawSnow() {
     requestAnimationFrame(drawSnow);
 }
 drawSnow();
-
-window.addEventListener('resize', function() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-});
