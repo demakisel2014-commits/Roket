@@ -1,4 +1,3 @@
-// 1. АПГРЕЙД
 let currentMult = 10;
 let currentChance = 9;
 let currentRotation = 0;
@@ -47,7 +46,6 @@ function spinUpgrade() {
     }, 2250);
 }
 
-// 2. РАКЕТА
 let rocketInterval = null;
 let rocketRunning = false;
 let rocketMult = 1.00;
@@ -98,7 +96,6 @@ function toggleRocket() {
     }
 }
 
-// 3. МИНЫ
 let minesActive = false;
 let minesBetAmount = 0;
 let minesBombs = new Array();
@@ -180,7 +177,6 @@ function clickMineCell(idx, cell) {
     }
 }
 
-// 4. МОНЕТКА
 let selectedCoinSide = 'heads';
 let coinSpinning = false;
 
@@ -227,7 +223,6 @@ function flipCoin() {
     }, 700);
 }
 
-// 5. КУБИК
 function updateDiceSlider(val) {
     document.getElementById('dice-chance-val').textContent = val + '%';
     document.getElementById('dice-target').textContent = val;
@@ -265,7 +260,3 @@ function rollDice() {
         status.textContent = 'Выпало ' + rolled + ' (нужно ≤ ' + chance + ')';
     }
 }
-<script src="core.js"></script>
-    <script src="script.js"></script>
-</body>
-</html>
