@@ -11,13 +11,14 @@
 body{background:var(--bg);color:#fff;padding-bottom:85px;overflow-x:hidden}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(18,20,32,.92);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:900;letter-spacing:-.5px}
+.logo{font-size:23px;font-weight:900}
 .logo span{color:var(--gold)}
 .online{font-size:13px;font-weight:700;color:#d0d5e8;display:flex;align-items:center;gap:5px}
 .online::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 .wallet{display:flex;align-items:center;gap:8px}
 .pill{background:var(--card);padding:7px 12px;border-radius:20px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.07)}
-.btn-dep{background:var(--grad);border:none;color:#fff;font-weight:700;font-size:13px;padding:8px 15px;border-radius:20px;cursor:pointer}.banner{margin:6px 14px 12px;padding:18px;border-radius:22px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:url('banner_hero.png') right center/cover,#16224a;min-height:155px}
+.btn-dep{background:var(--grad);border:none;color:#fff;font-weight:700;font-size:13px;padding:8px 15px;border-radius:20px;cursor:pointer}
+.banner{margin:6px 14px 12px;padding:18px;border-radius:22px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:url('get_preview_url%20(8).jpeg') right center/cover,#16224a;min-height:155px}
 .banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,22,48,.92) 38%,rgba(15,22,48,.2) 100%);z-index:1}
 .banner-in{position:relative;z-index:2;max-width:65%}
 .banner h2{font-size:23px;font-weight:900;line-height:1.05;text-transform:uppercase}
@@ -37,10 +38,10 @@ body{background:var(--bg);color:#fff;padding-bottom:85px;overflow-x:hidden}
 .g-card{border-radius:22px;padding:12px;height:185px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.1);transition:transform .12s}
 .g-card:active{transform:scale(.96)}
 .g-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 45%,rgba(12,14,22,.88) 100%);z-index:1}
-.bg-upg{background-image:url('upgrade.png')}
-.bg-cow{background-image:url('cow.png')}
-.bg-rkt{background-image:url('rocket.png')}
-.bg-adv{background-image:url('advent.png')}
+.bg-upg{background-image:url('get_preview_url%20(4).jpeg')}
+.bg-cow{background-image:url('get_preview_url%20(5).jpeg')}
+.bg-rkt{background-image:url('get_preview_url%20(6).jpeg')}
+.bg-adv{background-image:url('get_preview_url%20(7).jpeg')}
 .g-top{display:flex;justify-content:space-between;align-items:center;z-index:2}
 .g-on{background:rgba(15,17,28,.75);backdrop-filter:blur(6px);padding:4px 9px;border-radius:10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
 .g-on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
@@ -75,63 +76,7 @@ body{background:var(--bg);color:#fff;padding-bottom:85px;overflow-x:hidden}
 .nav-t{color:var(--muted);font-size:13px;font-weight:700;padding:8px 14px;border-radius:14px;cursor:pointer}
 .nav-t.active{background:var(--card2);color:#fff}
 </style>
-</head><body>
-
-<div class="top">
-  <div class="brand">
-    <div class="logo">Kuz<span>UP</span></div>
-    <div class="online" id="onlineVal">6 381</div>
-  </div>
-  <div class="wallet">
-    <div class="pill">⭐ <span id="balVal">...</span></div>
-    <button class="btn-dep" onclick="openModal('payModal')">Пополнить</button>
-  </div>
-</div>
-
-<div class="banner">
-  <div class="banner-in">
-    <h2>ЗИМНИЙ<br><span>ТУРНИР</span></h2>
-    <div class="prize">3 000 NFT на 3 млн ⭐</div>
-    <div class="date">До 15 января</div>
-    <button class="banner-cta" onclick="openGame('upgrade')">К турниру ›</button>
-  </div>
-</div>
-
-<div class="live-row" id="liveRow"><div class="live-tag">LIVE</div></div>
-
-<div class="sec">Игры</div>
-<div class="grid">
-  <div class="g-card bg-upg" onclick="openGame('upgrade')">
-    <div class="g-top"><div class="g-on">1 306 играют</div></div>
-    <div class="g-bot"><div class="g-t">Апгрейд</div></div>
-  </div>
-  <div class="g-card bg-cow" onclick="openGame('cow')">
-    <div class="g-top"><div class="g-on">763 играют</div></div>
-    <div class="g-bot"><div class="g-t">Коровка</div></div>
-  </div>
-  <div class="g-card bg-rkt" onclick="openGame('rocket')">
-    <div class="g-top"><div class="g-on">244 играют</div></div>
-    <div class="g-bot"><div class="g-t">Краш</div></div>
-  </div>
-  <div class="g-card bg-adv" onclick="openGame('cases')">
-    <div class="g-top"><div class="g-on">3 496 играют</div><div class="g-pvp">PvP</div></div>
-    <div class="g-bot"><div class="g-t">Адвент</div><div class="g-s">Как открыть</div></div>
-  </div>
-</div>
-<div class="modal" id="payModal">
-  <div class="m-head"><h2>Пополнить баланс</h2><button class="btn-x" onclick="closeModals()">✕</button></div>
-  <div class="pay-grid">
-    <div class="pay-card" onclick="goPay('custom')"><span class="b-tag">+5%</span><div style="font-size:32px">💎</div><div style="font-size:14px;font-weight:700;margin-top:6px">Своя сумма ⭐</div></div>
-    <div class="pay-card" onclick="goPay(20)"><span class="b-tag">+5%</span><div style="font-size:32px">🚀</div><div style="font-size:14px;font-weight:700;margin-top:6px">Быстро 20 ⭐</div></div>
-    <div class="pay-card" onclick="goPay(50)"><div style="font-size:32px">⭐</div><div style="font-size:14px;font-weight:700;margin-top:6px">Stars 50 ⭐</div></div>
-    <div class="pay-card" onclick="goPay(100)"><div style="font-size:32px">🎁</div><div style="font-size:14px;font-weight:700;margin-top:6px">Stars 100 ⭐</div></div>
-  </div>
-  <div style="font-size:16px;font-weight:800;margin-bottom:6px">Бонусы за пополнение</div>
-  <div class="bonus-row">
-    <div class="skin-card"><div style="font-size:48px">💠</div><div style="font-size:11px;color:var(--muted)">Пополните от</div><div style="font-size:16px;font-weight:900">95 ⭐</div><button class="skin-btn" onclick="goPay(95)">Пополнить</button></div>
-    <div class="skin-card"><div style="font-size:48px">🎄</div><div style="font-size:11px;color:var(--muted)">Пополните от</div><div style="font-size:16px;font-weight:900">190 ⭐</div><button class="skin-btn" onclick="goPay(190)">Пополнить</button></div>
-  </div>
-</div>
+</head>
 <script>
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) tg.expand();
@@ -147,7 +92,11 @@ const liveRow = document.getElementById('liveRow');
 function pushLive(x) {
   const el = document.createElement('div');
   el.className = 'live-card';
-  el.innerHTML = '<div class="live-ava">' + x.a + '</div><div><div class="live-nick">' + x.n + '</div><div class="live-sum">' + x.w.toLocaleString('ru-RU') + ' ⭐</div></div>';
+  const ava = document.createElement('div'); ava.className = 'live-ava'; ava.innerText = x.a;
+  const info = document.createElement('div');
+  const nick = document.createElement('div'); nick.className = 'live-nick'; nick.innerText = x.n;
+  const sum = document.createElement('div'); sum.className = 'live-sum'; sum.innerText = x.w.toLocaleString('ru-RU') + ' ⭐';
+  info.appendChild(nick); info.appendChild(sum); el.appendChild(ava); el.appendChild(info);
   liveRow.insertBefore(el, liveRow.children[1]);
   if (liveRow.children.length > 7) liveRow.removeChild(liveRow.lastChild);
 }
@@ -177,16 +126,12 @@ async function initCloud() {
     const p = new URLSearchParams(window.location.search);
     const addS = parseFloat(p.get('add_stars')), tx = p.get('tx');
     if (addS > 0 && tx && !db.txs.includes(tx)) {
-      bal += addS;
-      db.txs.push(tx);
-      await saveBal();
+      bal += addS; db.txs.push(tx); await saveBal();
       alert('✅ Начислено ' + addS + ' ⭐!');
     } else {
       document.getElementById('balVal').innerText = Math.floor(bal);
     }
-  } catch (e) {
-    document.getElementById('balVal').innerText = Math.floor(bal);
-  }
+  } catch (e) { document.getElementById('balVal').innerText = Math.floor(bal); }
 }
 
 async function saveBal() {
@@ -200,7 +145,9 @@ async function saveBal() {
     });
   } catch (e) {}
 }
-initCloud();function openModal(id) { closeModals(); document.getElementById(id).classList.add('active'); }
+initCloud();
+
+function openModal(id) { closeModals(); document.getElementById(id).classList.add('active'); }
 function closeModals() {
   clearInterval(rktT); flying = false; cowOn = false;
   document.getElementById('cashBtn').style.display = 'none';
@@ -217,22 +164,36 @@ const cowMults = [1.25, 1.6, 2.1, 3.0, 5.0];
 function openGame(type) {
   openModal('gameModal');
   const t = document.getElementById('gTitle'), s = document.getElementById('gStage'), b = document.getElementById('actBtn');
-  b.disabled = false;
+  b.disabled = false; s.innerHTML = '';
   if (type === 'upgrade') {
     t.innerText = 'Апгрейд';
-    s.innerHTML = '<div class="w-wrap"><div class="ptr"></div><div class="wheel" id="whl"><div class="w-in">x2<span style="font-size:11px;color:var(--muted)">48%</span></div></div></div><div id="uSt" style="color:var(--muted);margin-top:8px">Попади в зеленую зону!</div>';
+    const w = document.createElement('div'); w.className = 'w-wrap';
+    const ptr = document.createElement('div'); ptr.className = 'ptr';
+    const whl = document.createElement('div'); whl.className = 'wheel'; whl.id = 'whl';
+    const win = document.createElement('div'); win.className = 'w-in'; win.innerText = 'x2 (48%)';
+    const st = document.createElement('div'); st.id = 'uSt'; st.style.marginTop = '8px'; st.innerText = 'Попади в зеленую зону!';
+    whl.appendChild(win); w.appendChild(ptr); w.appendChild(whl); s.appendChild(w); s.appendChild(st);
     b.innerText = 'Улучшить'; b.onclick = playUpg;
   } else if (type === 'cow') {
     t.innerText = 'Коровка';
-    s.innerHTML = '<div style="font-size:48px" id="cow">🐮</div><div class="road"><div class="step" id="s0">x1.25</div><div class="step" id="s1">x1.6</div><div class="step" id="s2">x2.1</div><div class="step" id="s3">x3.0</div><div class="step" id="s4">x5.0</div></div><div id="cSt" style="color:var(--muted)">Переведи коровку через дорогу!</div>';
+    const cow = document.createElement('div'); cow.id = 'cow'; cow.style.fontSize = '48px'; cow.innerText = '🐮';
+    const rd = document.createElement('div'); rd.className = 'road';
+    cowMults.forEach((m, i) => { const sp = document.createElement('div'); sp.className = 'step'; sp.id = 's' + i; sp.innerText = 'x' + m; rd.appendChild(sp); });
+    const st = document.createElement('div'); st.id = 'cSt'; st.innerText = 'Переведи коровку через дорогу!';
+    s.appendChild(cow); s.appendChild(rd); s.appendChild(st);
     b.innerText = 'Сделать шаг'; b.onclick = playCow;
   } else if (type === 'rocket') {
     t.innerText = 'Краш';
-    s.innerHTML = '<div style="font-size:56px" id="rkt">🚀</div><div style="font-size:42px;font-weight:900;color:var(--gold);margin:8px 0" id="mDisp">1.00x</div><div id="rkSt" style="color:var(--muted)">Успей забрать!</div>';
+    const rkt = document.createElement('div'); rkt.id = 'rkt'; rkt.style.fontSize = '56px'; rkt.innerText = '🚀';
+    const md = document.createElement('div'); md.id = 'mDisp'; md.style.fontSize = '42px'; md.style.fontWeight = '900'; md.style.color = '#ffcc33'; md.innerText = '1.00x';
+    const st = document.createElement('div'); st.id = 'rkSt'; st.innerText = 'Успей забрать!';
+    s.appendChild(rkt); s.appendChild(md); s.appendChild(st);
     b.innerText = 'Старт'; b.onclick = playRkt;
   } else {
     t.innerText = 'Адвент';
-    s.innerHTML = '<div style="font-size:66px" id="box">🎁</div><div id="bSt" style="margin-top:10px;font-weight:700">Открой награду до x5!</div>';
+    const bx = document.createElement('div'); bx.id = 'box'; bx.style.fontSize = '66px'; bx.innerText = '🎁';
+    const st = document.createElement('div'); st.id = 'bSt'; st.style.marginTop = '10px'; st.innerText = 'Открой награду до x5!';
+    s.appendChild(bx); s.appendChild(st);
     b.innerText = 'Открыть'; b.onclick = playBox;
   }
 }
@@ -313,4 +274,6 @@ function playBox() {
   document.getElementById('box').innerText = r >= 1 ? '🎉' : '🧸';
   document.getElementById('bSt').innerText = 'Выпало x' + r + ' (' + win + ' ⭐)';
 }
-[/script][/body][/html]
+</script>
+</body>
+</html>
