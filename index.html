@@ -7,81 +7,145 @@
     <script src="https://telegram.org"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
-        body { background: #131524; color: #fff; overflow-x: hidden; display: flex; flex-direction: column; height: 100vh; }
+        body { background: #131524; color: #fff; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
 
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1b1e32; border-bottom: 1px solid #262a45; }
-        .logo { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-        .balance { background: linear-gradient(90deg, #6c5ce7, #8e44ad); padding: 6px 14px; border-radius: 14px; font-weight: 700; color: #fff; font-size: 14px; }
+        /* Верхняя панель */
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #181b2c; }
+        .bal-pill { background: #242942; padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 14px; color: #ffd700; display: flex; align-items: center; gap: 5px; }
+        .top-actions { display: flex; align-items: center; gap: 8px; }
+        .deposit-btn { background: linear-gradient(90deg, #6c5ce7, #8e44ad); border: none; color: #fff; padding: 7px 14px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .user-ava { width: 32px; height: 32px; border-radius: 50%; background: #2c3252; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #a29bfe; border: 1.5px solid #6c5ce7; }
 
-        .history-bar { display: flex; gap: 6px; padding: 8px 16px; background: #16192b; overflow-x: auto; scrollbar-width: none; }
+        /* История коэффициентов и иконки */
+        .sub-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #151828; gap: 8px; }
+        .history-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
         .history-bar::-webkit-scrollbar { display: none; }
-        .hist-badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #232742; color: #70a1ff; flex-shrink: 0; }
+        .hist-badge { padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #22273e; color: #70a1ff; flex-shrink: 0; }
         .hist-badge.high { background: rgba(46, 213, 115, 0.15); color: #2ed573; }
         .hist-badge.mega { background: rgba(255, 165, 2, 0.2); color: #ffa502; }
+        .info-icons { display: flex; gap: 6px; flex-shrink: 0; }
+        .icon-btn { width: 26px; height: 26px; border-radius: 50%; background: #22273e; border: 1px solid #323959; color: #8e96b8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; cursor: pointer; }
 
-        .game-box { position: relative; width: 100%; height: 270px; background: radial-gradient(circle at 50% 35%, #232846 0%, #111322 100%); overflow: hidden; }
+        /* Игровое поле */
+        .game-box { position: relative; width: 100%; height: 245px; background: radial-gradient(circle at 50% 35%, #232846 0%, #111322 100%); overflow: hidden; flex-shrink: 0; }
         canvas { display: block; width: 100%; height: 100%; }
+        .hud { position: absolute; top: 25%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+        .multiplier { font-size: 48px; font-weight: 900; text-shadow: 0 4px 24px rgba(0,0,0,0.85); transition: color 0.15s; line-height: 1; }
+        .multiplier.timer-ring { width: 80px; height: 80px; border-radius: 50%; border: 4px solid #6c5ce7; display: flex; align-items: center; justify-content: center; font-size: 38px; background: rgba(19, 21, 36, 0.55); box-shadow: 0 0 22px rgba(108, 92, 231, 0.45); }
+        .sub-status { font-size: 12px; color: #8e96b8; margin-top: 6px; font-weight: 600; }
 
-        .hud { position: absolute; top: 26%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
-        .multiplier { font-size: 50px; font-weight: 900; text-shadow: 0 4px 24px rgba(0,0,0,0.8); transition: color 0.15s; line-height: 1; }
-        .multiplier.timer-ring { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #6c5ce7; display: flex; align-items: center; justify-content: center; font-size: 40px; background: rgba(19, 21, 36, 0.5); box-shadow: 0 0 20px rgba(108, 92, 231, 0.4); }
-        .sub-status { font-size: 13px; color: #8e96b8; margin-top: 6px; font-weight: 600; }
-
-        .controls { padding: 14px 16px; background: #1b1e32; border-radius: 20px 20px 0 0; margin-top: -16px; z-index: 2; box-shadow: 0 -4px 20px rgba(0,0,0,0.35); }
-        .quick-bets { display: flex; gap: 8px; margin-bottom: 10px; }
-        .q-btn { flex: 1; background: #262a45; border: 1px solid transparent; color: #fff; padding: 9px 0; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; }
+        /* Панель управления ставкой */
+        .controls { padding: 12px 14px; background: #1b1e32; border-radius: 20px 20px 0 0; margin-top: -14px; z-index: 2; box-shadow: 0 -4px 20px rgba(0,0,0,0.35); flex-shrink: 0; }
+        .quick-bets { display: flex; gap: 6px; margin-bottom: 8px; }
+        .q-btn { flex: 1; background: #262a45; border: 1px solid transparent; color: #fff; padding: 7px 0; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; }
         .q-btn.active { background: #2f3557; border-color: #6c5ce7; color: #a29bfe; }
-
-        .main-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 17px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #6c5ce7, #8e44ad); cursor: pointer; box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35); transition: transform 0.1s; }
+        .main-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #6c5ce7, #8e44ad); cursor: pointer; box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35); }
         .main-btn:active { transform: scale(0.98); }
         .main-btn.cashout { background: linear-gradient(90deg, #00b894, #00cec9); box-shadow: 0 4px 15px rgba(0, 184, 148, 0.35); }
         .main-btn.wait { background: #2b304d; color: #7f8fa6; box-shadow: none; pointer-events: none; }
 
-        .players-section { flex: 1; padding: 12px 16px; overflow-y: auto; }
-        .players-top { display: flex; justify-content: space-between; font-size: 13px; color: #8e96b8; margin-bottom: 10px; }
-        .p-row { display: flex; justify-content: space-between; align-items: center; background: #1b1e32; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; }
+        /* Список игроков */
+        .players-section { flex: 1; padding: 10px 14px; overflow-y: auto; }
+        .players-top { display: flex; justify-content: space-between; font-size: 12px; color: #8e96b8; margin-bottom: 8px; }
+        .p-row { display: flex; justify-content: space-between; align-items: center; background: #1b1e32; padding: 8px 12px; border-radius: 12px; margin-bottom: 6px; }
         .p-row.won { background: rgba(0, 184, 148, 0.12); border: 1px solid rgba(0, 184, 148, 0.25); }
-        .p-left { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #2f3557; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #a29bfe; }
-        .p-name { font-size: 14px; font-weight: 600; }
-        .p-bet { font-size: 12px; color: #ffd700; }
-        .p-right { text-align: right; font-size: 13px; font-weight: 700; color: #8e96b8; }
+        .p-left { display: flex; align-items: center; gap: 9px; }
+        .avatar { width: 30px; height: 30px; border-radius: 50%; background: #2f3557; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; }
+        .p-name { font-size: 13px; font-weight: 600; }
+        .p-bet { font-size: 11px; color: #ffd700; }
+        .p-right { text-align: right; font-size: 12px; font-weight: 700; color: #8e96b8; }
         .p-row.won .p-right { color: #00cec9; }
+
+        /* Нижнее меню */
+        .bottom-nav { display: flex; justify-content: space-around; align-items: center; background: #181b2c; border-top: 1px solid #262a45; padding: 8px 0 10px; flex-shrink: 0; }
+        .nav-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7f8fa6; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1; }
+        .nav-item.active { color: #a29bfe; }
+        .nav-icon { font-size: 18px; }
+        .free-tag { position: absolute; top: -10px; background: #ffd700; color: #131524; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; }
+
+        /* Вкладки */
+        .tab-page { display: none; flex: 1; padding: 20px 16px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .tab-page.active { display: flex; }
+        #gamePage { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+        .case-card { background: #1b1e32; border: 1px solid #2f3557; border-radius: 20px; padding: 24px; width: 100%; max-width: 320px; }
     </style>
-</head>
-<body>
+</head><body>
 
     <div class="header">
-        <div class="logo">❄️ KUZIQ</div>
-        <div class="balance" id="balanceDisplay">320 ⭐</div>
-    </div>
-
-    <div class="history-bar" id="historyBar"></div>
-
-    <div class="game-box">
-        <canvas id="canvas"></canvas>
-        <div class="hud">
-            <div class="multiplier" id="multText">6</div>
-            <div class="sub-status" id="statusText">Ожидание ставок...</div>
+        <div class="bal-pill">❄️ <span id="balanceDisplay">320</span> ⭐</div>
+        <div class="top-actions">
+            <button class="deposit-btn" onclick="addFreeStars(100)">Пополнить</button>
+            <div class="user-ava" id="userAva">К</div>
         </div>
     </div>
 
-    <div class="controls">
-        <div class="quick-bets">
-            <button class="q-btn active" onclick="selectBet(10, this)">10 ⭐</button>
-            <button class="q-btn" onclick="selectBet(25, this)">25 ⭐</button>
-            <button class="q-btn" onclick="selectBet(50, this)">50 ⭐</button>
-            <button class="q-btn" onclick="selectBet(100, this)">100 ⭐</button>
+    <div id="gamePage">
+        <div class="sub-header">
+            <div class="history-bar" id="historyBar"></div>
+            <div class="info-icons">
+                <div class="icon-btn" onclick="alert('Provably Fair: Коэффициент генерируется честно до начала раунда.')">🛡️</div>
+                <div class="icon-btn" onclick="alert('Сделайте ставку до взлета и успейте нажать Забрать до краша!')">?</div>
+            </div>
         </div>
-        <button class="main-btn" id="actionBtn" onclick="onActionClick()">Сделать ставку (10 ⭐)</button>
+
+        <div class="game-box">
+            <canvas id="canvas"></canvas>
+            <div class="hud">
+                <div class="multiplier" id="multText">6</div>
+                <div class="sub-status" id="statusText">Прием ставок...</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="quick-bets">
+                <button class="q-btn active" onclick="selectBet(10, this)">10 ⭐</button>
+                <button class="q-btn" onclick="selectBet(25, this)">25 ⭐</button>
+                <button class="q-btn" onclick="selectBet(50, this)">50 ⭐</button>
+                <button class="q-btn" onclick="selectBet(100, this)">100 ⭐</button>
+            </div>
+            <button class="main-btn" id="actionBtn" onclick="onActionClick()">Сделать ставку (10 ⭐)</button>
+        </div>
+
+        <div class="players-section">
+            <div class="players-top">
+                <span>Игроков <b id="pCount" style="color:#fff">0</b> · банк <b id="bankTotal" style="color:#ffd700">0 ⭐</b></span>
+            </div>
+            <div id="playersList"></div>
+        </div>
     </div>
 
-    <div class="players-section">
-        <div class="players-top">
-            <span>Игроков: <b id="pCount" style="color:#fff">0</b></span>
-            <span>Банк: <b id="bankTotal" style="color:#ffd700">0 ⭐</b></span>
+    <div id="casesPage" class="tab-page">
+        <div class="case-card">
+            <div style="font-size: 54px; margin-bottom: 10px;">🎁</div>
+            <h3 style="margin-bottom: 8px;">Бесплатный кейс</h3>
+            <p style="font-size: 13px; color: #8e96b8; margin-bottom: 18px;">Выиграйте от 15 до 150 ⭐ на баланс прямо сейчас!</p>
+            <button class="main-btn" onclick="openFreeCase()">Открыть бесплатно</button>
         </div>
-        <div id="playersList"></div>
+    </div>
+
+    <div id="bonusPage" class="tab-page">
+        <div class="case-card">
+            <div style="font-size: 54px; margin-bottom: 10px;">🚀</div>
+            <h3 style="margin-bottom: 8px;">Бонус за активность</h3>
+            <p style="font-size: 13px; color: #8e96b8; margin-bottom: 18px;">Забирайте +50 ⭐ для полетов!</p>
+            <button class="main-btn cashout" onclick="addFreeStars(50)">Забрать +50 ⭐</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('game', this)">
+            <div class="nav-icon">🎮</div>
+            <div>Игры</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('cases', this)">
+            <span class="free-tag">Бесплатно</span>
+            <div class="nav-icon">💼</div>
+            <div>Кейсы</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('bonus', this)">
+            <div class="nav-icon">🎁</div>
+            <div>Бонусы</div>
+        </div>
     </div>
 
     <script>
@@ -89,6 +153,7 @@
         tg.expand();
         const tgUser = tg.initDataUnsafe?.user;
         const myName = tgUser ? tgUser.first_name : 'Вы';
+        document.getElementById('userAva').innerText = myName[0].toUpperCase();
 
         let balance = Number(localStorage.getItem('kuziq_bal')) || 320;
         let currentBet = 10;
@@ -99,19 +164,39 @@
 
         let hasBet = false;
         let hasCashedOut = false;
-        let roundPlayers = [];
-        let smokeParticles = [];
-        let history = [2.28, 1.45, 5.12, 1.08, 3.40, 1.92];
+        let roundPlayers = new Array();
+        let smokeParticles = new Array();
+        let history = '2.28,1.45,5.12,1.08,3.40,1.92'.split(',').map(Number);
 
-        const botNames = ['Kawasaki', 'Fastick', 'Rodion', 'winter_77', 'Alex_PRO', 'DimaStar', 'Kira_99', 'MishaTop'];
-        const botBets =;
+        const botNames = 'Kawasaki,Fastick,Rodion,winter_77,Alex_PRO,DimaStar,Kira_99,MishaTop'.split(',');
+        const botBets = '10,15,25,40,50,100,250'.split(',').map(Number);
 
         function updateBalance(val) {
             balance = val;
             localStorage.setItem('kuziq_bal', balance);
-            document.getElementById('balanceDisplay').innerText = balance + ' ⭐';
+            document.getElementById('balanceDisplay').innerText = balance;
         }
         updateBalance(balance);
+
+        function addFreeStars(amount) {
+            updateBalance(balance + amount);
+            alert('Начислено +' + amount + ' ⭐!');
+        }
+
+        function switchTab(tab, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('gamePage').style.display = tab === 'game' ? 'flex' : 'none';
+            document.getElementById('casesPage').className = tab === 'cases' ? 'tab-page active' : 'tab-page';
+            document.getElementById('bonusPage').className = tab === 'bonus' ? 'tab-page active' : 'tab-page';
+        }
+
+        function openFreeCase() {
+            const prizes = '15,25,40,60,100,150'.split(',').map(Number);
+            const win = prizes[Math.floor(Math.random() * prizes.length)];
+            updateBalance(balance + win);
+            alert('Поздравляем! Из кейса выпало: ' + win + ' ⭐');
+        }
 
         function renderHistory() {
             const bar = document.getElementById('historyBar');
@@ -142,11 +227,7 @@
                 const win = Math.floor(currentBet * mult);
                 updateBalance(balance + win);
                 const me = roundPlayers.find(p => p.isMe);
-                if (me) {
-                    me.cashed = true;
-                    me.win = win;
-                    me.mult = mult;
-                }
+                if (me) { me.cashed = true; me.win = win; me.mult = mult; }
                 renderPlayers();
                 updateBtn();
             }
@@ -162,7 +243,7 @@
                     btn.innerText = `Забрать ${Math.floor(currentBet * mult)} ⭐`;
                     btn.className = 'main-btn cashout';
                 } else {
-                    btn.innerText = hasCashedOut ? 'Выигрыш забран!' : 'Ракета в полете...';
+                    btn.innerText = hasCashedOut ? 'Выигрыш забран!' : 'Сделать ставку на следующий раунд';
                     btn.className = 'main-btn wait';
                 }
             } else {
@@ -176,7 +257,7 @@
             let bank = 0;
             list.innerHTML = roundPlayers.map(p => {
                 bank += p.bet;
-                const st = p.cashed ? `×${p.mult.toFixed(2)}<br>+${p.win} ⭐` : (state === 'CRASHED' ? 'Сгорела' : 'В игре');
+                const st = p.cashed ? `×${p.mult.toFixed(2)} &nbsp; <b>${p.win} ⭐</b>` : (state === 'CRASHED' ? 'Сгорела' : 'В игре');
                 return `<div class="p-row ${p.cashed ? 'won' : ''}">
                     <div class="p-left">
                         <div class="avatar">${p.name[0].toUpperCase()}</div>
@@ -201,8 +282,8 @@
             timer = 6;
             hasBet = false;
             hasCashedOut = false;
-            roundPlayers = [];
-            smokeParticles = [];
+            roundPlayers = new Array();
+            smokeParticles = new Array();
             renderPlayers();
             updateBtn();
 
@@ -210,7 +291,7 @@
             multEl.className = 'multiplier timer-ring';
             multEl.style.color = '#fff';
             multEl.innerText = timer;
-            document.getElementById('statusText').innerText = 'Сделайте ставку';
+            document.getElementById('statusText').innerText = 'Прием ставок...';
 
             const botCount = 5 + Math.floor(Math.random() * 4);
             for (let i = 0; i < botCount; i++) {
@@ -255,7 +336,7 @@
                     clearInterval(flyTimer);
                     state = 'CRASHED';
                     mult = crashPoint;
-                    multEl.innerText = crashPoint.toFixed(2) + '×';
+                    multEl.innerText = crashPoint.toFixed(2).replace('.', ',') + '×';
                     multEl.style.color = '#ff4757';
                     document.getElementById('statusText').innerText = 'Улетела!';
                     history.unshift(crashPoint);
@@ -263,12 +344,11 @@
                     renderHistory(); renderPlayers(); updateBtn();
                     setTimeout(startWaiting, 3000);
                 } else {
-                    multEl.innerText = mult.toFixed(2) + '×';
+                    multEl.innerText = mult.toFixed(2).replace('.', ',') + '×';
                     if (hasBet && !hasCashedOut) updateBtn();
                 }
             }, 50);
         }
-        // Детальный мультяшный спрайт персонажа на ракете (с тенями, бликами и объемом)
         const mascotSvg = `<svg xmlns="http://w3.org" viewBox="0 0 260 180">
           <defs>
             <linearGradient id="rocketBody" x1="0" y1="0" x2="0" y2="1">
@@ -290,54 +370,28 @@
               <stop offset="100%" stop-color="#dfe6e9"/>
             </linearGradient>
           </defs>
-
-          <!-- Задний стабилизатор -->
           <path d="M55 95 L22 65 L75 88 Z" fill="#636e72" stroke="#2d3436" stroke-width="3.5" stroke-linejoin="round"/>
-          <!-- Сопло двигателя -->
           <path d="M42 102 L26 96 L26 124 L42 118 Z" fill="#2d3436" stroke="#1e272e" stroke-width="3"/>
-
-          <!-- Корпус ракеты -->
           <path d="M42 96 C90 80, 175 82, 222 110 C175 138, 90 140, 42 124 Z" fill="url(#rocketBody)" stroke="#2d3436" stroke-width="3.5"/>
-          <!-- Блик на ракете -->
           <path d="M68 95 C115 88, 165 92, 195 104" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
-
-          <!-- Красный нос ракеты -->
           <path d="M188 94 C205 100, 216 105, 222 110 C216 115, 205 120, 188 126 C193 115, 193 105, 188 94 Z" fill="url(#noseGrad)" stroke="#2d3436" stroke-width="3.5"/>
-
-          <!-- Иллюминатор -->
           <circle cx="158" cy="110" r="14" fill="#b2bec3" stroke="#2d3436" stroke-width="3"/>
           <circle cx="158" cy="110" r="9.5" fill="url(#glassGrad)"/>
-
-          <!-- Нижний стабилизатор -->
           <path d="M58 122 L24 150 L82 130 Z" fill="#b2bec3" stroke="#2d3436" stroke-width="3.5" stroke-linejoin="round"/>
-
-          <!-- Тело персонажа верхом на ракете -->
           <path d="M78 92 C72 62, 118 55, 134 86 Z" fill="url(#cowBody)" stroke="#2d3436" stroke-width="3.5"/>
-          <!-- Пятно на спине -->
           <path d="M84 74 C92 68, 102 74, 96 84 C88 86, 82 80, 84 74 Z" fill="#2d3436"/>
-
-          <!-- Голова персонажа -->
           <ellipse cx="132" cy="56" rx="25" ry="21" fill="url(#cowBody)" stroke="#2d3436" stroke-width="3.5"/>
-          <!-- Ушко и рог -->
           <path d="M112 44 C100 40, 102 52, 112 52 Z" fill="#dfe6e9" stroke="#2d3436" stroke-width="3"/>
           <path d="M118 37 C115 26, 123 26, 124 36 Z" fill="#ffeaa7" stroke="#2d3436" stroke-width="2.5"/>
-
-          <!-- Розовая мордочка -->
           <ellipse cx="144" cy="63" rx="14" ry="10.5" fill="#fab1a0" stroke="#2d3436" stroke-width="3"/>
           <circle cx="140" cy="62" r="2.2" fill="#2d3436"/>
           <circle cx="149" cy="62" r="2.2" fill="#2d3436"/>
           <path d="M139 68 Q144 72 149 68" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round"/>
-
-          <!-- Глаз с бликом -->
           <circle cx="133" cy="49" r="4" fill="#2d3436"/>
           <circle cx="134.5" cy="47.5" r="1.4" fill="#ffffff"/>
-
-          <!-- Новогодняя шапка -->
           <path d="M114 40 C122 14, 148 16, 156 38 Z" fill="#ff4757" stroke="#2d3436" stroke-width="3" stroke-linejoin="round"/>
           <rect x="112" y="36" width="38" height="8" rx="4" fill="#ffffff" stroke="#2d3436" stroke-width="2.5"/>
           <circle cx="158" cy="36" r="6" fill="#ffffff" stroke="#2d3436" stroke-width="2.5"/>
-
-          <!-- Рука и нога (держатся за ракету) -->
           <path d="M114 74 C122 86, 130 92, 124 98 C118 102, 108 90, 106 80" fill="url(#cowBody)" stroke="#2d3436" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M90 88 C86 105, 92 118, 102 118 C108 118, 106 104, 100 92" fill="url(#cowBody)" stroke="#2d3436" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M91 113 L104 113 L103 119 L92 119 Z" fill="#2d3436"/>
@@ -375,7 +429,6 @@
             ctx.clearRect(0, 0, w, h);
             tick += 0.06;
 
-            // Звезды на фоне
             ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
             stars.forEach(s => {
                 if (state === 'FLYING') {
@@ -389,7 +442,6 @@
                 ctx.fill();
             });
 
-            // Задний слой облаков
             ctx.fillStyle = '#1e233b';
             backClouds.forEach(c => {
                 if (state === 'FLYING') c.x -= 1.2;
@@ -399,7 +451,6 @@
                 ctx.fill();
             });
 
-            // Передний слой облаков
             ctx.fillStyle = '#29304f';
             frontClouds.forEach(c => {
                 if (state === 'FLYING') c.x -= 2.4;
@@ -409,7 +460,6 @@
                 ctx.fill();
             });
 
-            // Персонаж на ракете и клубы белого дыма
             if (state !== 'CRASHED') {
                 const rx = w * 0.42;
                 const ry = h * 0.63 - (state === 'FLYING' ? Math.min((mult - 1) * 30, 68) : 0) + Math.sin(tick) * 4;
@@ -443,7 +493,6 @@
                 ctx.translate(rx, ry);
                 ctx.rotate(state === 'FLYING' ? -0.22 : -0.05);
 
-                // Реактивный огонь из сопла
                 if (state === 'FLYING') {
                     const flameLen = 32 + Math.random() * 20;
                     const grad = ctx.createLinearGradient(-52, 12, -52 - flameLen, 12);
@@ -459,7 +508,6 @@
                     ctx.fill();
                 }
 
-                // Отрисовка иллюстрации персонажа
                 if (mascotImg.complete) {
                     ctx.drawImage(mascotImg, -75, -55, 150, 105);
                 }
