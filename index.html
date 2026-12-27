@@ -7,48 +7,60 @@
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overflow-x:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+body{background:radial-gradient(circle at top,#171c36 0%,#090b14 75%);color:#fff;min-height:100vh;padding:10px 12px 92px;overflow-x:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;background:rgba(21,26,46,.92);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:8px 12px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .brand{display:flex;align-items:center;gap:8px}
-.logo{font-weight:900;font-size:17px;letter-spacing:.4px;color:#fff}
-.on-pill{background:#15192b;border:1px solid rgba(52,211,153,.3);color:#34d399;font-size:11px;font-weight:800;padding:4px 8px;border-radius:10px;display:flex;align-items:center;gap:4px}
-.dot{width:6px;height:6px;background:#34d399;border-radius:50%;box-shadow:0 0 6px #34d399}
+.logo{font-weight:900;font-size:17px;letter-spacing:.4px;background:linear-gradient(90deg,#fff,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.on-pill{background:#101629;border:1px solid rgba(52,211,153,.35);color:#34d399;font-size:11px;font-weight:800;padding:4px 8px;border-radius:10px;display:flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;background:#34d399;border-radius:50%;box-shadow:0 0 8px #34d399}
 .top-right{display:flex;align-items:center;gap:6px}
-.bal-pill{background:#15192b;border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:12px;font-weight:900;font-size:13px;color:#fbbf24}
-.btn-topup{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:12px;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.4)}
+.bal-pill{background:#101629;border:1px solid rgba(251,191,36,.35);padding:6px 10px;border-radius:12px;font-weight:900;font-size:13px;color:#fbbf24}
+.btn-topup{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:12px;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.45)}
+.btn-topup:active{transform:scale(.95)}
 .feed{display:flex;gap:8px;overflow:hidden;margin-bottom:12px}
-.drop{background:#15192b;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;min-width:124px;animation:pop .3s ease}
+.drop{background:#151a2e;border:1px solid rgba(255,255,255,.08);border-left:3px solid #8b5cf6;border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;min-width:126px;animation:pop .35s ease}
 @keyframes pop{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
-.battle-banner{background:linear-gradient(135deg,#311068 0%,#4f46e5 55%,#0284c7 100%);border:1px solid rgba(167,139,250,.4);border-radius:20px;padding:18px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 26px rgba(79,70,229,.35)}
+.battle-banner{background:linear-gradient(135deg,#2e1065 0%,#4f46e5 55%,#0284c7 100%);border:1px solid rgba(167,139,250,.45);border-radius:22px;padding:18px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 28px rgba(79,70,229,.38);position:relative;overflow:hidden}
 .battle-banner h2{font-size:20px;font-weight:900;margin-bottom:4px}
-.battle-banner p{font-size:12px;color:#e0e7ff;margin-bottom:10px}
-.btn-white{background:#fff;color:#1e1b4b;border:none;font-weight:900;font-size:13px;padding:8px 20px;border-radius:11px;cursor:pointer}
+.battle-banner p{font-size:12px;color:#e0e7ff;margin-bottom:12px}
+.btn-white{background:#fff;color:#1e1b4b;border:none;font-weight:900;font-size:13px;padding:9px 20px;border-radius:11px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.cat-btn{background:#15192b;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:#fff;cursor:pointer}
+.cat-btn{background:#151a2e;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:#fff;cursor:pointer}
 .cat-btn.active{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#a78bfa}
-.sec-title{font-size:18px;font-weight:900;margin:10px 0 12px}
+.sec-title{font-size:17px;font-weight:900;margin:10px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:linear-gradient(180deg,#191e36 0%,#121629 100%);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:14px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
-.card:active{transform:scale(.95)}
-.card-art{height:82px;display:flex;align-items:center;justify-content:center;font-size:60px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));margin-bottom:6px}
-.card-name{font-weight:800;font-size:15px;margin-bottom:8px}
-.card-btn{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;font-weight:800;font-size:12px;padding:8px;border-radius:11px;cursor:pointer}
-.sc{display:none}.sc.on{display:block}
-.back{background:#15192b;border:1px solid rgba(255,255,255,.12);color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:800;margin-bottom:12px;cursor:pointer}
-.panel{background:#15192b;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;text-align:center}
-.inp{width:100%;background:#0b0d17;border:1px solid rgba(255,255,255,.15);border-radius:12px;color:#fff;font-size:16px;font-weight:800;padding:11px;text-align:center;margin:10px 0}
-.btn-go{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;border-radius:12px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
-.btn-go.ok{background:linear-gradient(135deg,#059669,#10b981)}
-.m-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
-.m-cell{aspect-ratio:1;background:#1e2542;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
-.m-cell.ok{background:rgba(16,185,129,.3);border:1px solid #10b981}
-.m-cell.no{background:rgba(239,68,68,.3);border:1px solid #ef4444}
-.nav{position:fixed;bottom:10px;left:12px;right:12px;background:rgba(21,25,43,.96);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:20px;display:flex;justify-content:space-around;padding:8px 6px;z-index:99}
-.nav button{background:none;border:none;color:#94a3b8;font-size:11px;font-weight:700;padding:6px 12px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-.nav button.on{background:rgba(139,92,246,.22);color:#fff}
+.card{background:linear-gradient(180deg,#1a2038 0%,#111526 100%);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:14px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
+.card:active{transform:scale(.95);border-color:#8b5cf6}
+.glow-bg{position:absolute;width:95px;height:95px;border-radius:50%;filter:blur(26px);top:8px;left:50%;transform:translateX(-50%);opacity:.65;pointer-events:none}
+.art-box{height:88px;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-bottom:6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
+.card-name{font-weight:800;font-size:15px;margin-bottom:8px;position:relative;z-index:2}
+.card-btn{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;font-weight:800;font-size:12px;padding:8px;border-radius:11px;cursor:pointer;position:relative;z-index:2}
+</style>
+<style>
+@keyframes float3d{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.art-box svg{animation:float3d 3s ease-in-out infinite}
+.sc{display:none;animation:fade .22s ease}.sc.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.back{background:#151a2e;border:1px solid rgba(255,255,255,.12);color:#fff;padding:9px 15px;border-radius:12px;font-size:13px;font-weight:800;margin-bottom:12px;cursor:pointer}
+.panel{background:linear-gradient(180deg,#181e36 0%,#101424 100%);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.inp{width:100%;background:#090b14;border:1px solid rgba(139,92,246,.35);border-radius:14px;color:#fff;font-size:18px;font-weight:900;padding:12px;text-align:center;margin:12px 0;outline:none}
+.quick-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.q-btn{background:#1e2542;border:1px solid rgba(255,255,255,.08);color:#cbd5e1;font-weight:800;font-size:12px;padding:7px;border-radius:10px;cursor:pointer}
+.btn-go{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;border-radius:14px;padding:14px;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 20px rgba(139,92,246,.4)}
+.btn-go.ok{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 6px 20px rgba(16,185,129,.4)}
+.m-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.m-cell{aspect-ratio:1;background:#1e2542;border:1px solid rgba(255,255,255,.08);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform .12s}
+.m-cell:active{transform:scale(.9)}
+.m-cell.ok{background:rgba(16,185,129,.28);border-color:#10b981;box-shadow:0 0 12px rgba(16,185,129,.3)}
+.m-cell.no{background:rgba(239,68,68,.3);border-color:#ef4444}
+.nav{position:fixed;bottom:10px;left:12px;right:12px;background:rgba(17,21,38,.96);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:20px;display:flex;justify-content:space-around;padding:8px 6px;z-index:99;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.nav button{background:none;border:none;color:#94a3b8;font-size:11px;font-weight:800;padding:6px 14px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.on{background:rgba(139,92,246,.24);color:#fff}
 </style>
 </head>
 <body>
+<canvas id="snow" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50"></canvas>
+
 <div class="top">
   <div class="brand">
     <div class="logo">❄️ KUZIQ</div>
@@ -61,8 +73,6 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
 </div>
 
 <div class="feed" id="feed"></div>
-<canvas id="snow" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50"></canvas>
-
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <div id="sc-home" class="sc on">
   <div class="battle-banner">
@@ -71,49 +81,116 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
       <p>Лови высокие иксы в зимнем сезоне</p>
       <button class="btn-white" onclick="openSc('rocket')">Играть</button>
     </div>
-    <div style="font-size:62px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))">🚀</div>
+    <svg width="84" height="84" viewBox="0 0 80 80" style="filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))">
+      <defs>
+        <linearGradient id="bStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+      </defs>
+      <polygon points="40,6 50,27 73,30 56,46 60,69 40,58 20,69 24,46 7,30 30,27" fill="url(#bStar)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="40,6 50,27 40,40 30,27" fill="#fff" opacity=".35"/>
+    </svg>
   </div>
 
   <div class="cats">
     <button class="cat-btn active" onclick="openSc('rocket')"><span>🚀</span><span>Краш-игра</span></button>
-    <button class="cat-btn" onclick="openSc('up')"><span>⚡</span><span>Апгрейд x3</span></button>
+    <button class="cat-btn" onclick="openSc('up')"><span>💎</span><span>Апгрейд x3</span></button>
   </div>
 
   <div class="sec-title">❄️ Игры на Звёзды</div>
   <div class="grid">
+    <!-- РАКЕТА -->
     <div class="card" onclick="openSc('rocket')">
-      <div class="card-art">🚀</div>
+      <div class="glow-bg" style="background:#3b82f6"></div>
+      <div class="art-box">
+        <svg width="78" height="78" viewBox="0 0 80 80">
+          <defs>
+            <linearGradient id="rBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+            <linearGradient id="rRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>
+            <linearGradient id="rFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+          </defs>
+          <path d="M31 54 L40 74 L49 54 Z" fill="url(#rFire)"/>
+          <path d="M24 44 L10 58 L24 56 Z" fill="url(#rRed)"/>
+          <path d="M56 44 L70 58 L56 56 Z" fill="url(#rRed)"/>
+          <path d="M40 8 C26 22, 24 38, 24 54 L56 54 C56 38, 54 22, 40 8 Z" fill="url(#rBody)"/>
+          <path d="M40 8 C33 15, 30 22, 28 28 L52 28 C50 22, 47 15, 40 8 Z" fill="url(#rRed)"/>
+          <circle cx="40" cy="39" r="9" fill="#0284c7" stroke="#334155" stroke-width="3"/>
+          <circle cx="37" cy="36" r="3" fill="#bae6fd"/>
+        </svg>
+      </div>
       <div class="card-name">Ракета</div>
       <button class="card-btn">До x10 ⭐</button>
     </div>
 
+    <!-- МИНЫ -->
     <div class="card" onclick="openSc('mines')">
-      <div class="card-art">💣</div>
+      <div class="glow-bg" style="background:#ef4444"></div>
+      <div class="art-box">
+        <svg width="78" height="78" viewBox="0 0 80 80">
+          <defs>
+            <radialGradient id="bBall" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#64748b"/><stop offset="45%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+          </defs>
+          <path d="M50 24 Q58 14 66 16" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="67" cy="16" r="7" fill="#f97316"/>
+          <circle cx="67" cy="16" r="3.5" fill="#fef08a"/>
+          <rect x="43" y="20" width="12" height="8" rx="3" transform="rotate(35 49 24)" fill="#475569"/>
+          <circle cx="36" cy="46" r="24" fill="url(#bBall)"/>
+          <ellipse cx="28" cy="36" rx="7" ry="4" transform="rotate(-30 28 36)" fill="#fff" opacity=".35"/>
+        </svg>
+      </div>
       <div class="card-name">Мины</div>
       <button class="card-btn">x1.25 за шаг</button>
     </div>
 
+    <!-- МОНЕТКА -->
     <div class="card" onclick="openSc('coin')">
-      <div class="card-art">🪙</div>
+      <div class="glow-bg" style="background:#f59e0b"></div>
+      <div class="art-box">
+        <svg width="78" height="78" viewBox="0 0 80 80">
+          <defs>
+            <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+          </defs>
+          <circle cx="42" cy="42" r="27" fill="#92400e"/>
+          <circle cx="38" cy="38" r="27" fill="url(#cGold)" stroke="#fef9c3" stroke-width="2.5"/>
+          <circle cx="38" cy="38" r="20" fill="none" stroke="#d97706" stroke-width="2"/>
+          <polygon points="38,24 42,33 52,34 44,41 46,50 38,45 30,50 32,41 24,34 34,33" fill="#fff"/>
+        </svg>
+      </div>
       <div class="card-name">Монетка</div>
       <button class="card-btn">Шанс 50/50</button>
     </div>
 
+    <!-- АПГРЕЙД -->
     <div class="card" onclick="openSc('up')">
-      <div class="card-art">💎</div>
+      <div class="glow-bg" style="background:#06b6d4"></div>
+      <div class="art-box">
+        <svg width="78" height="78" viewBox="0 0 80 80">
+          <defs>
+            <linearGradient id="dTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+            <linearGradient id="dMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+          </defs>
+          <polygon points="24,16 56,16 70,34 40,68 10,34" fill="url(#dMid)"/>
+          <polygon points="24,16 56,16 70,34 10,34" fill="url(#dTop)"/>
+          <polygon points="24,16 40,34 10,34" fill="#e0f2fe" opacity=".7"/>
+          <polygon points="40,34 70,34 40,68" fill="#1e3a8a" opacity=".55"/>
+        </svg>
+      </div>
       <div class="card-name">Апгрейд</div>
       <button class="card-btn">Умножь в 3x</button>
     </div>
   </div>
 </div>
-
 <!-- ЭКРАН: РАКЕТА -->
 <div id="sc-rocket" class="sc">
   <button class="back" onclick="openSc('home')">← Назад в меню</button>
   <div class="panel">
-    <div style="font-size:58px;margin:8px 0">🚀</div>
+    <div style="font-size:56px;margin:6px 0">🚀</div>
     <div style="font-size:40px;font-weight:900;color:#818cf8" id="r-mult">1.00x</div>
     <input type="number" id="r-bet" class="inp" value="10" min="1" placeholder="Ставка ⭐">
+    <div class="quick-bets">
+      <button class="q-btn" onclick="setBet('r-bet',10)">10 ⭐</button>
+      <button class="q-btn" onclick="setBet('r-bet',25)">25 ⭐</button>
+      <button class="q-btn" onclick="setBet('r-bet',50)">50 ⭐</button>
+      <button class="q-btn" onclick="setBet('r-bet',100)">100 ⭐</button>
+    </div>
     <button class="btn-go" id="r-btn" onclick="runRocket()">Запустить ракету</button>
   </div>
 </div>
@@ -125,6 +202,12 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
     <div style="font-weight:800;font-size:15px">Множитель: <span id="m-mult" style="color:#34d399">1.00x</span></div>
     <div class="m-grid" id="m-grid"></div>
     <input type="number" id="m-bet" class="inp" value="10" min="1" placeholder="Ставка ⭐">
+    <div class="quick-bets">
+      <button class="q-btn" onclick="setBet('m-bet',10)">10 ⭐</button>
+      <button class="q-btn" onclick="setBet('m-bet',25)">25 ⭐</button>
+      <button class="q-btn" onclick="setBet('m-bet',50)">50 ⭐</button>
+      <button class="q-btn" onclick="setBet('m-bet',100)">100 ⭐</button>
+    </div>
     <button class="btn-go" id="m-btn" onclick="runMines()">Начать игру (5 мин)</button>
   </div>
 </div>
@@ -135,6 +218,12 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
   <div class="panel">
     <div style="font-size:58px;margin:10px 0" id="c-res">🪙</div>
     <input type="number" id="c-bet" class="inp" value="10" min="1" placeholder="Ставка ⭐">
+    <div class="quick-bets">
+      <button class="q-btn" onclick="setBet('c-bet',10)">10 ⭐</button>
+      <button class="q-btn" onclick="setBet('c-bet',25)">25 ⭐</button>
+      <button class="q-btn" onclick="setBet('c-bet',50)">50 ⭐</button>
+      <button class="q-btn" onclick="setBet('c-bet',100)">100 ⭐</button>
+    </div>
     <div style="display:flex;gap:8px">
       <button class="btn-go" onclick="runCoin('Орёл')">Орёл (x1.95)</button>
       <button class="btn-go" style="background:linear-gradient(135deg,#0284c7,#38bdf8)" onclick="runCoin('Решка')">Решка (x1.95)</button>
@@ -150,6 +239,12 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
     <h3 style="margin-bottom:4px">Апгрейд Звёзд x3</h3>
     <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Шанс 32% утроить ставку</p>
     <input type="number" id="u-bet" class="inp" value="10" min="1" placeholder="Ставка ⭐">
+    <div class="quick-bets">
+      <button class="q-btn" onclick="setBet('u-bet',10)">10 ⭐</button>
+      <button class="q-btn" onclick="setBet('u-bet',25)">25 ⭐</button>
+      <button class="q-btn" onclick="setBet('u-bet',50)">50 ⭐</button>
+      <button class="q-btn" onclick="setBet('u-bet',100)">100 ⭐</button>
+    </div>
     <button class="btn-go" onclick="runUp()">Умножить в 3 раза</button>
   </div>
 </div>
@@ -157,9 +252,10 @@ body{background:#0b0d17;color:#fff;min-height:100vh;padding:10px 12px 92px;overf
 <!-- НИЖНЕЕ МЕНЮ -->
 <div class="nav">
   <button class="on" onclick="openSc('home')"><span>🎮</span><span>Игры</span></button>
-  <button onclick="openSc('up')"><span>⚡</span><span>Апгрейд</span></button>
+  <button onclick="openSc('up')"><span>💎</span><span>Апгрейд</span></button>
   <button onclick="goTopup()"><span>⭐</span><span>Пополнить</span></button>
-</div><script>
+</div>
+<script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) tg.expand();
 
@@ -179,12 +275,13 @@ drawSnow();
 
 const BIN_ID = '6b31460220bef432c74838a8';
 const KEY = '$2a$10$kXSbvehsAmimlPEejVVoc.YLWMUaUlY44EhogpfOAFAPa9OgNzBfS';
-const API = 'https://jsonbin.io' + BIN_ID;
+const API = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
 const uid = String(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 'guest');
 let bal = 0;
 
 function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
 function vib(t) { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(t || 'light'); }
+function setBet(id, val) { vib('light'); document.getElementById(id).value = val; }
 
 async function sync(delta) {
   try {
