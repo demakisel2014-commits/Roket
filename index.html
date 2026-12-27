@@ -1,234 +1,322 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KUZIQPLAY — Winter Edition</title>
-    <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KUZIQ PLAY</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: rgba(20, 28, 46, 0.82);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background: radial-gradient(circle at top center, #16223f 0%, var(--bg) 65%); color: var(--text); min-height: 100vh; padding: 14px 14px 85px; overflow-x: hidden; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 18px; padding: 10px 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; background: linear-gradient(90deg, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .online-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); font-weight: 600; }
+    .pulse-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
+    .wallet-box { display: flex; align-items: center; gap: 8px; background: rgba(15,23,42,0.85); border: 1px solid rgba(251,191,36,0.35); padding: 6px 8px 6px 12px; border-radius: 14px; }
+    .balance-val { font-weight: 800; font-size: 15px; color: var(--gold); display: flex; align-items: center; gap: 4px; }
+    .topup-btn { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; font-weight: 700; font-size: 13px; padding: 6px 11px; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245,158,11,0.35); }
+    .topup-btn:active { transform: scale(0.93); }
+    .hero-banner { background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #06b6d4 100%); border-radius: 20px; padding: 18px; margin-bottom: 18px; position: relative; overflow: hidden; box-shadow: 0 10px 28px var(--accent-glow); display: flex; justify-content: space-between; align-items: center; }
+    .hero-text h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .hero-text p { font-size: 12px; color: rgba(255,255,255,0.9); }
+    .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+    .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .game-card { background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.15s, border-color 0.2s; }
+    .game-card:active { transform: scale(0.95); border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+    .game-icon-wrap { width: 66px; height: 66px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; box-shadow: 0 8px 18px rgba(0,0,0,0.35); }
+    .bg-rocket { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .bg-mines  { background: linear-gradient(135deg, #dc2626, #f97316); }
+    .bg-coin   { background: linear-gradient(135deg, #d97706, #fbbf24); }
+    .bg-up     { background: linear-gradient(135deg, #059669, #10b981); }
+    .game-name { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+    .game-sub { font-size: 11px; color: var(--muted); }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .back-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px; cursor: pointer; }
+    .game-box { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; text-align: center; }
+    .bet-controls { display: flex; gap: 8px; margin: 14px 0; }
+    .bet-input { flex: 1; background: rgba(15,23,42,0.9); border: 1px solid var(--border); border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; padding: 10px; text-align: center; }
+    .action-btn { width: 100%; background: linear-gradient(135deg, #2563eb, #3b82f6); border: none; border-radius: 14px; padding: 14px; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px var(--accent-glow); }
+    .action-btn.cashout { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+    .rocket-arena { height: 165px; background: radial-gradient(circle at bottom, #1e293b, #090d16); border-radius: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .multiplier { font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 0 20px var(--accent); }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0; }
+    .mine-cell { aspect-ratio: 1; background: rgba(30,41,59,0.9); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
+    .mine-cell.safe { background: rgba(16,185,129,0.25); border-color: var(--green); }
+    .mine-cell.boom { background: rgba(239,68,68,0.3); border-color: var(--red); }
+    .bottom-nav { position: fixed; bottom: 10px; left: 14px; right: 14px; background: rgba(15,23,42,0.94); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 18px; display: flex; justify-content: space-around; padding: 10px; z-index: 100; }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-item.active { color: var(--accent); }
+  </style>
 </head>
 <body>
-    <canvas id="snow-canvas"></canvas>
-
-    <div class="container">
-        <header class="header">
-            <div class="logo-group" id="secret-logo">
-                <span class="logo-text"><span class="w">KUZIQ</span><span class="c">PLAY</span></span>
-                <span class="online-pill">● 1 428</span>
-            </div>
-            <div class="header-right">
-                <div class="bal-pill" onclick="openTopupModal()">
-                    <span>⭐</span>
-                    <span id="user-balance">0</span>
-                </div>
-                <button class="btn-topup" onclick="openTopupModal()">Пополнить</button>
-            </div>
-        </header>
-
-        <div id="lobby-view">
-            <div class="winter-banner">
-                <div class="banner-info">
-                    <div class="banner-tag">❄️ ЗИМНИЙ СЕЗОН</div>
-                    <h2>РОЗЫГРЫШ<br>ЗВЁЗД В ТГ</h2>
-                    <p>Пиши @kuziq0 за промокодом</p>
-                    <button class="banner-btn" onclick="openTopupModal()">Забрать ⭐ ›</button>
-                </div>
-                <div class="banner-art">⛄🎁</div>
-            </div>
-
-            <div class="live-strip">
-                <div class="live-badge">LIVE</div>
-                <div class="live-track">
-                    <div class="live-item"><span>❄️ @danya</span><b>+1 450 ⭐</b></div>
-                    <div class="live-item"><span>🚀 @maks77</span><b>+3 200 ⭐</b></div>
-                    <div class="live-item"><span>💣 @alina_k</span><b>+890 ⭐</b></div>
-                    <div class="live-item"><span>🎲 @vova_pro</span><b>+5 000 ⭐</b></div>
-                </div>
-            </div>
-
-            <div class="section-title">Игры</div>
-
-            <div class="games-grid">
-                <div class="game-tile tile-upgrade" onclick="openGame('upgrade')">
-                    <span class="tile-online">● 612 играют</span>
-                    <div class="tile-icon">🎡❄️</div>
-                    <div class="tile-name">Апгрейд</div>
-                </div>
-                <div class="game-tile tile-rocket" onclick="openGame('rocket')">
-                    <span class="tile-online">● 485 играют</span>
-                    <div class="tile-icon">🚀🔥</div>
-                    <div class="tile-name">Ракета</div>
-                </div>
-                <div class="game-tile tile-mines" onclick="openGame('mines')">
-                    <span class="tile-online">● 319 играют</span>
-                    <div class="tile-icon">💣💎</div>
-                    <div class="tile-name">Мины</div>
-                </div>
-                <div class="game-tile tile-coin" onclick="openGame('coin')">
-                    <span class="tile-online">● 240 играют</span>
-                    <div class="tile-icon">🪙✨</div>
-                    <div class="tile-name">Монетка</div>
-                </div>
-                <div class="game-tile tile-dice wide" onclick="openGame('dice')">
-                    <span class="tile-online">● 194 играют</span>
-                    <div class="tile-icon">🎲🧊</div>
-                    <div class="tile-name">Кубик (до x19.6)</div>
-                </div>
-            </div>
-        </div>        <div id="game-view" class="hidden">
-            <button class="back-btn" onclick="backToLobby()">‹ Назад к играм</button>
-
-            <div class="game-card hidden" id="screen-upgrade">
-                <div class="wheel-wrapper">
-                    <div class="wheel-pointer"></div>
-                    <div class="wheel-ring" id="wheel-ring">
-                        <div class="wheel-inner">
-                            <div class="chance-num" id="chance-text">9%</div>
-                            <div class="chance-label">ШАНС</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="multipliers">
-                    <button class="mult-btn" onclick="setMultiplier(1.5, 60, this)">x1.5</button>
-                    <button class="mult-btn" onclick="setMultiplier(2.0, 45, this)">x2.0</button>
-                    <button class="mult-btn" onclick="setMultiplier(5.0, 18, this)">x5.0</button>
-                    <button class="mult-btn active" onclick="setMultiplier(10, 9, this)">x10</button>
-                </div>
-                <div class="input-box"><span>⭐</span><input type="number" id="bet-input" value="10" min="1"></div>
-                <div class="quick-bets">
-                    <button class="quick-btn" onclick="setBet('bet-input', 10)">10</button>
-                    <button class="quick-btn" onclick="setBet('bet-input', 50)">50</button>
-                    <button class="quick-btn" onclick="setBet('bet-input', 100)">100</button>
-                    <button class="quick-btn" onclick="setBet('bet-input', 'all')">ВСЁ</button>
-                </div>
-                <button class="btn-action" onclick="spinUpgrade()">❄️ КРУТИТЬ АПГРЕЙД</button>
-                <div class="status-msg" id="upgrade-status"></div>
-            </div>
-
-            <div class="game-card hidden" id="screen-rocket">
-                <div class="rocket-screen">
-                    <div class="rocket-icon">🚀❄️</div>
-                    <div class="rocket-mult" id="rocket-mult">1.00x</div>
-                </div>
-                <div class="input-box"><span>⭐</span><input type="number" id="rocket-bet" value="10" min="1"></div>
-                <div class="quick-bets">
-                    <button class="quick-btn" onclick="setBet('rocket-bet', 10)">10</button>
-                    <button class="quick-btn" onclick="setBet('rocket-bet', 50)">50</button>
-                    <button class="quick-btn" onclick="setBet('rocket-bet', 100)">100</button>
-                    <button class="quick-btn" onclick="setBet('rocket-bet', 'all')">ВСЁ</button>
-                </div>
-                <button class="btn-action" id="rocket-btn" onclick="toggleRocket()">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
-                <div class="status-msg" id="rocket-status"></div>
-            </div>
-
-            <div class="game-card hidden" id="screen-mines">
-                <div class="mines-info">
-                    <span>Бомб: <b>3</b></span>
-                    <span class="mines-mult-badge" id="mines-mult">x1.00</span>
-                </div>
-                <div class="mines-grid" id="mines-grid"></div>
-                <div class="input-box"><span>⭐</span><input type="number" id="mines-bet" value="10" min="1"></div>
-                <button class="btn-action" id="mines-btn" onclick="handleMinesBtn()">💣 НАЧАТЬ ИГРУ</button>
-                <div class="status-msg" id="mines-status"></div>
-            </div>
-
-            <div class="game-card hidden" id="screen-coin">
-                <div class="coin-stage"><div class="coin-disc" id="coin-disc">❄️</div></div>
-                <div class="coin-choice">
-                    <button class="choice-btn active" id="pick-heads" onclick="pickCoinSide('heads')">❄️ ЛЁД (x1.95)</button>
-                    <button class="choice-btn" id="pick-tails" onclick="pickCoinSide('tails')">🔥 ОГОНЬ (x1.95)</button>
-                </div>
-                <div class="input-box"><span>⭐</span><input type="number" id="coin-bet" value="10" min="1"></div>
-                <div class="quick-bets">
-                    <button class="quick-btn" onclick="setBet('coin-bet', 10)">10</button>
-                    <button class="quick-btn" onclick="setBet('coin-bet', 50)">50</button>
-                    <button class="quick-btn" onclick="setBet('coin-bet', 100)">100</button>
-                    <button class="quick-btn" onclick="setBet('coin-bet', 'all')">ВСЁ</button>
-                </div>
-                <button class="btn-action" onclick="flipCoin()">🪙 ПОДБРОСИТЬ МОНЕТУ</button>
-                <div class="status-msg" id="coin-status"></div>
-            </div>
-
-            <div class="game-card hidden" id="screen-dice">
-                <div class="dice-stats">
-                    <div class="dice-box"><span class="dice-lbl">ШАНС</span><b id="dice-chance-val">50%</b></div>
-                    <div class="dice-box"><span class="dice-lbl">МНОЖИТЕЛЬ</span><b id="dice-mult-val" style="color:#22d3ee;">x1.96</b></div>
-                </div>
-                <div class="dice-result-num" id="dice-roll-num">50</div>
-                <input type="range" id="dice-slider" min="5" max="90" value="50" oninput="updateDiceSlider(this.value)">
-                <div class="input-box" style="margin-top:14px;"><span>⭐</span><input type="number" id="dice-bet" value="10" min="1"></div>
-                <div class="quick-bets">
-                    <button class="quick-btn" onclick="setBet('dice-bet', 10)">10</button>
-                    <button class="quick-btn" onclick="setBet('dice-bet', 50)">50</button>
-                    <button class="quick-btn" onclick="setBet('dice-bet', 100)">100</button>
-                    <button class="quick-btn" onclick="setBet('dice-bet', 'all')">ВСЁ</button>
-                </div>
-                <button class="btn-action" onclick="rollDice()">🎲 БРОСИТЬ (≤ <span id="dice-target">50</span>)</button>
-                <div class="status-msg" id="dice-status"></div>
-            </div>
-        </div>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-title">KUZIQ PLAY</div>
+      <div class="online-badge"><span class="pulse-dot"></span><span>Онлайн: <b id="online-count">1</b></span></div>
     </div>
-
-    <nav class="bottom-nav">
-        <button class="nav-item active" onclick="backToLobby()"><span>🎮</span>Игры</button>
-        <button class="nav-item" onclick="openTopupModal()"><span>⭐</span>Пополнить</button>
-        <button class="nav-item" onclick="openRedeemModal()"><span>🎁</span>Промокод</button>
-    </nav>
-
-    <div class="modal-overlay" id="topup-modal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-title">⭐ Пополнение звёзд</div>
-                <button class="close-btn" onclick="closeModals()">×</button>
-            </div>
-            <p class="modal-desc">Чтобы пополнить баланс звёздами или купить промокод, напиши администратору в Telegram:</p>
-            <a href="https://t.me" target="_blank" class="tg-link-btn" onclick="openAdminTg()">✈️ Написать @kuziq0 в Telegram</a>
-            <div class="divider">или введи готовый промокод</div>
-            <button class="btn-mint" onclick="switchToRedeem()">🎟️ Ввести промокод</button>
-        </div>
+    <div class="wallet-box">
+      <div class="balance-val"><span id="user-balance">0</span> ⭐</div>
+      <button class="topup-btn" onclick="openTopup()">+ Пополнить</button>
     </div>
+  </div>
 
-    <div class="modal-overlay" id="redeem-modal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-title">🎁 Активация промокода</div>
-                <button class="close-btn" onclick="closeModals()">×</button>
-            </div>
-            <p class="modal-desc">Введи код от <b>@kuziq0</b> для начисления звёзд:</p>
-            <div class="input-box"><span>🎟️</span><input type="text" id="promo-input" placeholder="KZ1000-4821"></div>
-            <button class="btn-mint" onclick="redeemPromo()">АКТИВИРОВАТЬ ЗВЁЗДЫ</button>
-            <div class="status-msg" id="redeem-status"></div>
-        </div>
+  <div id="screen-home" class="screen active">
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2>Играй на Звёзды ⭐</h2>
+        <p>Мгновенное пополнение через бота и честные коэффициенты</p>
+      </div>
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
     </div>
-
-    <div class="modal-overlay" id="pass-modal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-title">🔐 Доступ владельца</div>
-                <button class="close-btn" onclick="closeModals()">×</button>
-            </div>
-            <p class="modal-desc">Введи секретный пароль:</p>
-            <div class="input-box"><span>🔑</span><input type="password" id="admin-pass-input" placeholder="Пароль"></div>
-            <button class="btn-action" onclick="checkAdminPass()">ВОЙТИ</button>
-            <div class="status-msg" id="pass-status"></div>
-        </div>
+    <div class="section-title">Режимы игры</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="openGame('rocket')">
+        <div class="game-icon-wrap bg-rocket"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+        <div class="game-name">Ракета</div>
+        <div class="game-sub">Забери до взрыва</div>
+      </div>
+      <div class="game-card" onclick="openGame('mines')">
+        <div class="game-icon-wrap bg-mines"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="13" r="8"/><path d="m17 7 3-3"/><path d="M21 2v3h-3"/></svg></div>
+        <div class="game-name">Мины</div>
+        <div class="game-sub">Обходи ловушки</div>
+      </div>
+      <div class="game-card" onclick="openGame('coin')">
+        <div class="game-icon-wrap bg-coin"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h6"/></svg></div>
+        <div class="game-name">Монетка</div>
+        <div class="game-sub">Шанс 50/50 • x1.95</div>
+      </div>
+      <div class="game-card" onclick="openGame('upgrade')">
+        <div class="game-icon-wrap bg-up"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="m18 15-6-6-6 6"/><path d="m18 9-6-6-6 6"/></svg></div>
+        <div class="game-name">Апгрейд</div>
+        <div class="game-sub">Умножь ставку в 3x</div>
+      </div>
     </div>
-
-    <div class="modal-overlay" id="admin-modal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-title">👑 Выдача звёзд</div>
-                <button class="close-btn" onclick="closeModals()">×</button>
-            </div>
-            <p class="modal-desc">Впиши сумму звёзд и создай промокод для игрока:</p>
-            <div class="input-box"><span>⭐</span><input type="number" id="admin-stars-input" value="1000000" min="1"></div>
-            <button class="btn-mint" onclick="generatePromoCode()">ВЫДАТЬ КОД ПОПОЛНЕНИЯ</button>
-            <div class="promo-result" id="generated-code" onclick="copyCode()">KZ1000000-1127</div>
-            <div class="copy-hint" id="copy-hint">Нажми на код, чтобы скопировать 📋</div>
-        </div>
+  </div>  <!-- ЭКРАНЫ ИГР -->
+  <div id="screen-rocket" class="screen">
+    <button class="back-btn" onclick="goHome()">← Назад в меню</button>
+    <div class="game-box">
+      <div class="rocket-arena">
+        <div style="font-size:42px;margin-bottom:6px">🚀</div>
+        <div class="multiplier" id="rocket-mult">1.00x</div>
+      </div>
+      <div class="bet-controls"><input type="number" id="rocket-bet" class="bet-input" value="10" min="1"></div>
+      <button class="action-btn" id="rocket-btn" onclick="toggleRocket()">Запустить ракету</button>
     </div>
+  </div>
 
-    <script src="core.js"></script>
-    <script src="script.js"></script>
+  <div id="screen-mines" class="screen">
+    <button class="back-btn" onclick="goHome()">← Назад в меню</button>
+    <div class="game-box">
+      <div style="font-weight:700;font-size:15px">Множитель: <span id="mines-mult" style="color:var(--green)">1.00x</span></div>
+      <div class="mines-grid" id="mines-grid"></div>
+      <div class="bet-controls"><input type="number" id="mines-bet" class="bet-input" value="10" min="1"></div>
+      <button class="action-btn" id="mines-btn" onclick="startMines()">Начать игру (5 мин)</button>
+    </div>
+  </div>
+
+  <div id="screen-coin" class="screen">
+    <button class="back-btn" onclick="goHome()">← Назад в меню</button>
+    <div class="game-box">
+      <div style="font-size:56px;margin:14px 0" id="coin-result">🪙</div>
+      <div class="bet-controls"><input type="number" id="coin-bet" class="bet-input" value="10" min="1"></div>
+      <div style="display:flex;gap:8px">
+        <button class="action-btn" onclick="playCoin('Орёл')">Орёл (x1.95)</button>
+        <button class="action-btn" style="background:linear-gradient(135deg,#d97706,#f59e0b)" onclick="playCoin('Решка')">Решка (x1.95)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-upgrade" class="screen">
+    <button class="back-btn" onclick="goHome()">← Назад в меню</button>
+    <div class="game-box">
+      <h3 style="margin-bottom:6px">Апгрейд x3 (Шанс 32%)</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Попробуй утроить свою ставку одним нажатием</p>
+      <div class="bet-controls"><input type="number" id="up-bet" class="bet-input" value="10" min="1"></div>
+      <button class="action-btn" onclick="playUpgrade()">Сделать Апгрейд</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="goHome()"><span>🎮</span><span>Игры</span></button>
+    <button class="nav-item" onclick="openTopup()"><span>⭐</span><span>Пополнить</span></button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const BIN_ID = '6b31460220bef432c74838a8';
+    const MASTER_KEY = '$2a$10$kXSbvehsAmimlPEejVVoc.YLWMUaUlY44EhogpfOAFAPa9OgNzBfS';
+    const BIN_URL = `https://jsonbin.io{BIN_ID}`;
+
+    const userId = String(tg.initDataUnsafe?.user?.id || 'guest_player');
+    let currentBalance = 0;
+
+    async function syncCloud(delta = 0) {
+      try {
+        const res = await fetch(BIN_URL + '/latest', { headers: { 'X-Master-Key': MASTER_KEY } });
+        const json = await res.json();
+        const record = json.record || { users: {}, online: {} };
+        if (!record.users) record.users = {};
+        if (!record.online) record.online = {};
+
+        const now = Date.now();
+        record.online[userId] = now;
+        let activeCount = 0;
+        for (const id in record.online) {
+          if (now - record.online[id] < 60000) activeCount++;
+          else delete record.online[id];
+        }
+        document.getElementById('online-count').innerText = Math.max(1, activeCount);
+
+        let bal = Number(record.users[userId] || 0);
+        if (delta !== 0) {
+          bal = Math.max(0, Math.round(bal + delta));
+          record.users[userId] = bal;
+          await fetch(BIN_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
+            body: JSON.stringify(record)
+          });
+        }
+        currentBalance = bal;
+        document.getElementById('user-balance').innerText = currentBalance;
+      } catch (e) { console.log(e); }
+    }
+
+    syncCloud();
+    setInterval(() => syncCloud(0), 6000);
+
+    function openTopup() {
+      tg.HapticFeedback?.impactOccurred('light');
+      tg.openTelegramLink('https://t.me');
+    }
+
+    function openGame(name) {
+      tg.HapticFeedback?.impactOccurred('medium');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      if (name === 'mines') renderMinesBoard();
+    }
+
+    function goHome() {
+      tg.HapticFeedback?.impactOccurred('light');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-home').classList.add('active');
+    }
+
+    let rocketRunning = false, rocketTimer = null, rocketMult = 1.0, rocketBet = 0;
+    async function toggleRocket() {
+      const btn = document.getElementById('rocket-btn');
+      if (!rocketRunning) {
+        rocketBet = Number(document.getElementById('rocket-bet').value);
+        if (rocketBet < 1 || rocketBet > currentBalance) return tg.showAlert('Недостаточно Звёзд на балансе!');
+        await syncCloud(-rocketBet);
+        rocketRunning = true; rocketMult = 1.0;
+        const crashPoint = +(1.1 + Math.random() * 3.5).toFixed(2);
+        btn.innerText = 'Забрать выигрыш'; btn.classList.add('cashout');
+        rocketTimer = setInterval(async () => {
+          rocketMult = +(rocketMult + 0.05).toFixed(2);
+          document.getElementById('rocket-mult').innerText = rocketMult.toFixed(2) + 'x';
+          if (rocketMult >= crashPoint) {
+            clearInterval(rocketTimer); rocketRunning = false;
+            btn.innerText = 'Запустить ракету'; btn.classList.remove('cashout');
+            tg.HapticFeedback?.notificationOccurred('error');
+            tg.showAlert(`💥 Ракета взорвалась на ${rocketMult}x!`);
+          }
+        }, 180);
+      } else {
+        clearInterval(rocketTimer); rocketRunning = false;
+        const win = Math.round(rocketBet * rocketMult);
+        await syncCloud(win);
+        btn.innerText = 'Запустить ракету'; btn.classList.remove('cashout');
+        tg.HapticFeedback?.notificationOccurred('success');
+        tg.showAlert(`🎉 Вы забрали ${win} ⭐!`);
+      }
+    }
+
+    let minesActive = false, minesBombs = [], minesBet = 0, minesMult = 1.0;
+    function renderMinesBoard() {
+      const grid = document.getElementById('mines-grid'); grid.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const cell = document.createElement('div'); cell.className = 'mine-cell'; cell.innerText = '?';
+        cell.onclick = () => clickMine(i, cell); grid.appendChild(cell);
+      }
+    }
+
+    async function startMines() {
+      const btn = document.getElementById('mines-btn');
+      if (minesActive) {
+        minesActive = false; const win = Math.round(minesBet * minesMult);
+        await syncCloud(win); btn.innerText = 'Начать игру (5 мин)'; btn.classList.remove('cashout');
+        tg.showAlert(`💎 Вы забрали ${win} ⭐!`); return;
+      }
+      minesBet = Number(document.getElementById('mines-bet').value);
+      if (minesBet < 1 || minesBet > currentBalance) return tg.showAlert('Недостаточно Звёзд!');
+      await syncCloud(-minesBet); minesActive = true; minesMult = 1.0;
+      document.getElementById('mines-mult').innerText = '1.00x'; minesBombs = [];
+      while (minesBombs.length < 5) {
+        const r = Math.floor(Math.random() * 25);
+        if (!minesBombs.includes(r)) minesBombs.push(r);
+      }
+      renderMinesBoard(); btn.innerText = 'Забрать выигрыш'; btn.classList.add('cashout');
+    }
+
+    function clickMine(idx, cell) {
+      if (!minesActive || cell.classList.contains('safe')) return;
+      if (minesBombs.includes(idx)) {
+        cell.classList.add('boom'); cell.innerText = '💣'; minesActive = false;
+        document.getElementById('mines-btn').innerText = 'Начать игру (5 мин)';
+        document.getElementById('mines-btn').classList.remove('cashout');
+        tg.HapticFeedback?.notificationOccurred('error'); tg.showAlert('💥 Вы попали на мину!');
+      } else {
+        cell.classList.add('safe'); cell.innerText = '💎';
+        minesMult = +(minesMult + 0.25).toFixed(2);
+        document.getElementById('mines-mult').innerText = minesMult.toFixed(2) + 'x';
+        tg.HapticFeedback?.impactOccurred('light');
+      }
+    }
+
+    async function playCoin(choice) {
+      const bet = Number(document.getElementById('coin-bet').value);
+      if (bet < 1 || bet > currentBalance) return tg.showAlert('Недостаточно Звёзд!');
+      await syncCloud(-bet);
+      const res = Math.random() < 0.48 ? choice : (choice === 'Орёл' ? 'Решка' : 'Орёл');
+      document.getElementById('coin-result').innerText = res === 'Орёл' ? '🦅' : '👑';
+      if (res === choice) {
+        const win = Math.round(bet * 1.95); await syncCloud(win);
+        tg.HapticFeedback?.notificationOccurred('success'); tg.showAlert(`Выпал ${res}! Вы выиграли ${win} ⭐`);
+      } else {
+        tg.HapticFeedback?.notificationOccurred('error'); tg.showAlert(`Выпала ${res}. Попробуйте ещё!`);
+      }
+    }
+
+    async function playUpgrade() {
+      const bet = Number(document.getElementById('up-bet').value);
+      if (bet < 1 || bet > currentBalance) return tg.showAlert('Недостаточно Звёзд!');
+      await syncCloud(-bet);
+      if (Math.random() < 0.32) {
+        const win = bet * 3; await syncCloud(win);
+        tg.HapticFeedback?.notificationOccurred('success'); tg.showAlert(`🔥 Успешный апгрейд! Вы выиграли ${win} ⭐`);
+      } else {
+        tg.HapticFeedback?.notificationOccurred('error'); tg.showAlert('Не повезло в этот раз!');
+      }
+    }
+  </script>
 </body>
 </html>
