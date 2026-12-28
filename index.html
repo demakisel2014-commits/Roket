@@ -2,193 +2,222 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KUZIQ PLAY</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KuziqPlay — Игровая платформа</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <header class="header">
-        <div class="logo-block">
-            <span class="logo-text">KUZIQ<span class="logo-accent">PLAY</span></span>
-            <span class="online-badge"><span class="dot"></span> 1 420</span>
+    <!-- Всплывающие уведомления -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Шапка приложения -->
+    <header class="app-header">
+        <div class="brand-logo" onclick="navigateTo('home')">
+            <div class="logo-icon-wrap" id="header-logo-svg"></div>
+            <span class="logo-text">KUZIQ<span>PLAY</span></span>
         </div>
 
-        <div class="balance-block">
-            <div class="stars-pill">
-                <span class="star-icon">⭐</span>
-                <span id="user-balance">0</span>
-            </div>
-            <button class="btn-topup" onclick="openTopUp()">Пополнить</button>
+        <div class="balance-pill">
+            <div class="star-icon-wrap" id="header-star-svg"></div>
+            <span id="user-balance" class="balance-value">1 000</span>
+            <button id="btn-free-bonus" class="btn-add-demo" title="Бесплатное демо-пополнение">
+                <span>+</span>
+            </button>
         </div>
     </header>
 
-    <div class="live-strip">
-        <div class="live-tag">● LIVE</div>
-        <div class="live-items">
-            <div class="live-card"><span>Kuziq</span> <b>1 500 ⭐</b></div>
-            <div class="live-card"><span>Alex</span> <b>640 ⭐</b></div>
-            <div class="live-card"><span>Max</span> <b>2 100 ⭐</b></div>
-        </div>
-    </div>
+    <!-- Основной контейнер страниц -->
+    <main id="app-content" class="app-content">
 
-    <!-- ГЛАВНЫЙ ЭКРАН (ЛОББИ) -->
-    <main id="lobby-screen">
-        <div class="tournament-banner" style="background-image: linear-gradient(90deg, rgba(16,28,78,0.92) 40%, rgba(16,28,78,0.1)), url('img/banner.png');">
-            <div class="banner-info">
-                <h2>ТУРНИР KUZIQ</h2>
-                <p>Разыгрываем 50 000 ⭐</p>
-                <button class="btn-banner" onclick="openGame('rocket')">Взлететь ›</button>
-            </div>
-        </div>
-
-        <h3 class="section-title">Все игры</h3>
-        <div class="games-grid">
-            <div class="game-card" style="background-image: url('img/cow.png');" onclick="openGame('cow')">
-                <span class="players-count">● 412 играют</span>
-                <h4>Коровка</h4>
+        <!-- СТРАНИЦА: ГЛАВНАЯ -->
+        <section id="page-home" class="page active">
+            
+            <!-- Баннер турнира -->
+            <div class="tournament-banner">
+                <div class="banner-glow"></div>
+                <div class="banner-info">
+                    <span class="banner-badge">СЕЗОН 1 • БЕСПЛАТНЫЙ ТУРНИР</span>
+                    <h2>Кубок KuziqPlay</h2>
+                    <p>Собирай игровые очки в мини-играх и занимай топ таблицы лидеров!</p>
+                    <button class="btn-primary-glow" onclick="claimDailyBonus()">
+                        <span id="daily-btn-text">Забрать ежедневный бонус (+500)</span>
+                    </button>
+                </div>
+                <div class="banner-art" id="banner-trophy-svg"></div>
             </div>
 
-            <div class="game-card" style="background-image: url('img/upgrade.png');" onclick="openGame('upgrade')">
-                <span class="players-count">● 685 играют</span>
-                <h4>Апгрейд</h4>
+            <!-- Live лента активности -->
+            <div class="section-block">
+                <div class="section-header">
+                    <div class="live-indicator">
+                        <span class="pulse-dot"></span>
+                        <h3>LIVE ИГРОКИ</h3>
+                    </div>
+                    <span class="online-counter"><b id="online-count">142</b> в сети</span>
+                </div>
+                <div id="live-feed" class="live-feed-strip">
+                    <!-- Генерируется через JS -->
+                </div>
             </div>
 
-            <div class="game-card" style="background-image: url('img/rocket.png');" onclick="openGame('rocket')">
-                <span class="players-count">● 530 играют</span>
-                <h4>Ракета</h4>
+            <!-- Все игры -->
+            <div class="section-block">
+                <div class="section-header">
+                    <h3>Все игры</h3>
+                    <span class="section-subtitle">Демо-режим (0 ₽)</span>
+                </div>
+
+                <div class="games-grid">
+                    <!-- Карточка: Коровка -->
+                    <div class="game-card card-cow" onclick="openGame('cow')">
+                        <div class="game-card-bg"></div>
+                        <div class="game-card-art" id="art-game-cow"></div>
+                        <div class="game-card-info">
+                            <span class="game-tag">Кликер</span>
+                            <h4>Коровка</h4>
+                            <p>Собирай молочные звёзды</p>
+                        </div>
+                    </div>
+
+                    <!-- Карточка: Ракета -->
+                    <div class="game-card card-rocket" onclick="openGame('rocket')">
+                        <div class="game-card-bg"></div>
+                        <div class="game-card-art" id="art-game-rocket"></div>
+                        <div class="game-card-info">
+                            <span class="game-tag">Полёт</span>
+                            <h4>Ракета</h4>
+                            <p>Успей забрать множитель</p>
+                        </div>
+                    </div>
+
+                    <!-- Карточка: Апгрейд -->
+                    <div class="game-card card-upgrade" onclick="openGame('upgrade')">
+                        <div class="game-card-bg"></div>
+                        <div class="game-card-art" id="art-game-upgrade"></div>
+                        <div class="game-card-info">
+                            <span class="game-tag">Прокачка</span>
+                            <h4>Апгрейд</h4>
+                            <p>Улучшай уровень артефакта</p>
+                        </div>
+                    </div>
+
+                    <!-- Карточка: Кейсы -->
+                    <div class="game-card card-cases" onclick="openGame('cases')">
+                        <div class="game-card-bg"></div>
+                        <div class="game-card-art" id="art-game-cases"></div>
+                        <div class="game-card-info">
+                            <span class="game-tag">Коллекция</span>
+                            <h4>Кейсы</h4>
+                            <p>Открывай бесплатные боксы</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА: ИГРОВАЯ АРЕНА (Динамическое содержимое игры) -->
+        <section id="page-game" class="page">
+            <div class="game-top-bar">
+                <button class="btn-back" onclick="navigateTo('home')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>Назад</span>
+                </button>
+                <h2 id="active-game-title" class="game-arena-title">Игра</h2>
+                <div class="game-mode-badge">FREE</div>
+            </div>
+            <div id="game-stage" class="game-stage">
+                <!-- Сюда загружается интерфейс выбранной игры -->
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА: ЛИДЕРЫ -->
+        <section id="page-leaders" class="page">
+            <div class="section-header">
+                <h2>Таблица лидеров</h2>
+                <button class="btn-small-ghost" onclick="syncLeaderboard(true)">Обновить</button>
+            </div>
+            <p class="page-desc">Рейтинг игроков по количеству накопленных бесплатных звёзд.</p>
+            
+            <div id="leaderboard-list" class="leaderboard-list">
+                <!-- Список лидеров -->
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА: ПРОФИЛЬ -->
+        <section id="page-profile" class="page">
+            <div class="profile-card">
+                <div class="profile-avatar" id="profile-avatar">KU</div>
+                <div class="profile-meta">
+                    <h2 id="profile-name">Игрок KuziqPlay</h2>
+                    <span id="profile-id" class="profile-id">ID: 000000</span>
+                </div>
+                <div class="profile-rank-badge" id="profile-rank">Новичок</div>
             </div>
 
-            <div class="game-card" style="background-image: url('img/cases.png');" onclick="openGame('cases')">
-                <span class="players-count">● 290 играют</span>
-                <h4>Кейсы</h4>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Всего игр</span>
+                    <b id="stat-games-played" class="stat-num">0</b>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Рекорд очков</span>
+                    <b id="stat-max-score" class="stat-num">1 000</b>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Открыто боксов</span>
+                    <b id="stat-cases-opened" class="stat-num">0</b>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Достижения</span>
+                    <b id="stat-achievements" class="stat-num">1 / 6</b>
+                </div>
             </div>
-        </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <h3>Достижения</h3>
+                </div>
+                <div id="achievements-list" class="achievements-list">
+                    <!-- Достижения -->
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <h3>История действий</h3>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- История -->
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- ИГРА 1: КОРОВКА -->
-    <section id="game-cow-screen" class="game-screen hidden">
-        <div class="game-header">
-            <button class="btn-back" onclick="backToLobby()">← Назад</button>
-            <h3>🐮 Коровка</h3>
-        </div>
-
-        <div class="road-container" id="road-steps">
-            <div class="road-lane"><span>x1.2</span><div class="cow-avatar">🐮</div></div>
-            <div class="road-lane"><span>x1.5</span></div>
-            <div class="road-lane"><span>x2.0</span></div>
-            <div class="road-lane"><span>x3.0</span></div>
-            <div class="road-lane"><span>x5.0</span></div>
-        </div>
-
-        <div id="cow-status" class="status-text">Выберите ставку и нажмите «Начать»</div>
-
-        <div class="controls-box">
-            <div class="bet-inputs">
-                <button onclick="setBet('cow-bet', 10)">10 ⭐</button>
-                <button onclick="setBet('cow-bet', 20)">20 ⭐</button>
-                <button onclick="setBet('cow-bet', 50)">50 ⭐</button>
-                <button onclick="setBet('cow-bet', 100)">100 ⭐</button>
-            </div>
-            <input type="number" id="cow-bet" class="bet-field" value="10" min="1">
-            <button id="start-cow-btn" class="btn-action" onclick="startCowRound()">Начать игру</button>
-            <div id="active-round-btns" class="round-actions hidden">
-                <button class="btn-step" onclick="makeCowStep()">Шаг вперед 🐾</button>
-                <button class="btn-cashout" onclick="cashoutCow()">Забрать <span id="win-preview">0</span> ⭐</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ИГРА 2: АПГРЕЙД -->
-    <section id="game-upgrade-screen" class="game-screen hidden">
-        <div class="game-header">
-            <button class="btn-back" onclick="backToLobby()">← Назад</button>
-            <h3>🛡️ Апгрейд</h3>
-        </div>
-
-        <div class="arena-box">
-            <div class="upgrade-chance" id="upg-chance-display">50%</div>
-            <div class="upgrade-mult" id="upg-mult-display">Множитель x2.00</div>
-            <div id="upg-status" class="status-text">Выберите множитель и испытайте удачу</div>
-        </div>
-
-        <div class="controls-box">
-            <div class="bet-inputs">
-                <button onclick="selectUpgMult(1.5, 65)">x1.5 (65%)</button>
-                <button onclick="selectUpgMult(2.0, 48)">x2.0 (48%)</button>
-                <button onclick="selectUpgMult(3.0, 32)">x3.0 (32%)</button>
-                <button onclick="selectUpgMult(5.0, 18)">x5.0 (18%)</button>
-            </div>
-            <input type="number" id="upg-bet" class="bet-field" value="20" min="1">
-            <button class="btn-action" onclick="playUpgrade()">Улучшить ⭐</button>
-        </div>
-    </section>
-
-    <!-- ИГРА 3: РАКЕТА (КРАШ) -->
-    <section id="game-rocket-screen" class="game-screen hidden">
-        <div class="game-header">
-            <button class="btn-back" onclick="backToLobby()">← Назад</button>
-            <h3>🚀 Ракета</h3>
-        </div>
-
-        <div class="arena-box">
-            <div id="rocket-icon" style="font-size: 50px; transition: transform 0.2s;">🚀</div>
-            <div id="rocket-mult" class="big-mult">x1.00</div>
-            <div id="rocket-status" class="status-text">Успейте забрать до взрыва!</div>
-        </div>
-
-        <div class="controls-box">
-            <div class="bet-inputs">
-                <button onclick="setBet('rocket-bet', 10)">10 ⭐</button>
-                <button onclick="setBet('rocket-bet', 25)">25 ⭐</button>
-                <button onclick="setBet('rocket-bet', 50)">50 ⭐</button>
-                <button onclick="setBet('rocket-bet', 100)">100 ⭐</button>
-            </div>
-            <input type="number" id="rocket-bet" class="bet-field" value="10" min="1">
-            <button id="rocket-start-btn" class="btn-action" onclick="startRocket()">Запустить 🚀</button>
-            <button id="rocket-cashout-btn" class="btn-cashout hidden" style="width: 100%;" onclick="cashoutRocket()">Забрать <span id="rocket-win-val">0</span> ⭐</button>
-        </div>
-    </section>
-
-    <!-- ИГРА 4: КЕЙСЫ -->
-    <section id="game-cases-screen" class="game-screen hidden">
-        <div class="game-header">
-            <button class="btn-back" onclick="backToLobby()">← Назад</button>
-            <h3>🎁 Кейсы</h3>
-        </div>
-
-        <div id="case-result-box" class="arena-box">
-            <div style="font-size: 60px;">🎁</div>
-            <div id="case-status" class="status-text">Откройте кейс и выиграйте до x5!</div>
-        </div>
-
-        <div class="cases-list">
-            <div class="case-item">
-                <div>
-                    <h4>Звездный бокс</h4>
-                    <p>Выигрыш от 5 ⭐ до 100 ⭐</p>
-                </div>
-                <button class="btn-topup" onclick="openCase(20, 5, 100)">Открыть за 20 ⭐</button>
-            </div>
-
-            <div class="case-item">
-                <div>
-                    <h4>Космический сундук</h4>
-                    <p>Выигрыш от 25 ⭐ до 500 ⭐</p>
-                </div>
-                <button class="btn-topup" onclick="openCase(100, 25, 500)">Открыть за 100 ⭐</button>
-            </div>
-        </div>
-    </section>
-
+    <!-- Нижняя навигация -->
     <nav class="bottom-nav">
-        <button class="nav-item active" onclick="backToLobby()">🎮 Игры</button>
-        <button class="nav-item" onclick="openGame('cases')">🎁 Кейсы</button>
-        <button class="nav-item" onclick="openTopUp()">⭐ Пополнить</button>
+        <button class="nav-item active" data-target="home" onclick="navigateTo('home')">
+            <div class="nav-icon" id="nav-icon-home"></div>
+            <span>Игры</span>
+        </button>
+        <button class="nav-item" data-target="leaders" onclick="navigateTo('leaders')">
+            <div class="nav-icon" id="nav-icon-leaders"></div>
+            <span>Топ</span>
+        </button>
+        <button class="nav-item" data-target="profile" onclick="navigateTo('profile')">
+            <div class="nav-icon" id="nav-icon-profile"></div>
+            <span>Профиль</span>
+        </button>
     </nav>
 
-    <script src="app.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/games.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
-
