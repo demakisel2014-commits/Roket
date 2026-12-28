@@ -7,143 +7,82 @@
 <script src="https://telegram.org"></script>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--bg:#090814;--card:#131126;--bdr:rgba(139,92,246,.22);--bdr2:rgba(167,139,250,.45);--purp:#7c3aed;--blue:#2563eb;--cyan:#38bdf8;--gold:#fbbf24;--grn:#10b981;--red:#f43f5e;--txt:#f8fafc;--mut:#94a3b8}
+:root{--bg:#06050e;--card:rgba(19,17,38,.82);--bdr:rgba(139,92,246,.28);--bdr2:rgba(192,132,252,.55);--cyan:#38bdf8;--gold:#fbbf24;--grn:#10b981;--txt:#f8fafc;--mut:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-body{font-family:Inter,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 15% 10%,rgba(124,58,237,.22),transparent 45%),radial-gradient(circle at 85% 30%,rgba(37,99,235,.18),transparent 45%);color:var(--txt);min-height:100vh;padding:74px 16px 90px}
+body{font-family:Inter,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 20% 0%,rgba(124,58,237,.35),transparent 48%),radial-gradient(circle at 85% 25%,rgba(37,99,235,.28),transparent 45%),radial-gradient(circle at 50% 100%,rgba(168,85,247,.2),transparent 50%);color:var(--txt);min-height:100vh;padding:76px 16px 92px}
 h1,h2,h3,h4,.logo{font-family:Montserrat,sans-serif}
-.toasts{position:fixed;top:74px;left:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:rgba(20,17,44,.95);border:1px solid var(--bdr2);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.5)}
-.hdr{position:fixed;top:0;left:0;right:0;height:64px;padding:0 16px;background:rgba(9,8,20,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;z-index:100}
+.toasts{position:fixed;top:76px;left:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(16,14,36,.94);backdrop-filter:blur(16px);border:1px solid var(--bdr2);border-left:4px solid var(--grn);border-radius:14px;padding:12px 16px;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.hdr{position:fixed;top:0;left:0;right:0;height:66px;padding:0 16px;background:rgba(6,5,14,.85);backdrop-filter:blur(18px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;z-index:100}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
-.logo{font-weight:900;font-size:18px}.logo span{background:linear-gradient(135deg,#a855f7,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.bal{display:flex;align-items:center;gap:8px;background:rgba(24,20,52,.95);border:1px solid var(--bdr2);padding:5px 6px 5px 12px;border-radius:99px}
-.bal b{font-family:Montserrat,sans-serif;font-size:14px}
-.plus{width:28px;height:28px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--purp),var(--blue));color:#fff;font-size:18px;font-weight:700;cursor:pointer}
-.wrap{max-width:500px;margin:0 auto}
-.page{display:none}.page.active{display:block}
-.banner{background:linear-gradient(135deg,#2e1065,#1e1b4b 55%,#172554);border:1px solid rgba(168,85,247,.45);border-radius:22px;padding:18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 12px 28px rgba(46,16,101,.5)}
-.badge{display:inline-block;font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px;background:rgba(56,189,248,.18);color:var(--cyan);margin-bottom:6px}
-.banner h2{font-size:19px;margin-bottom:6px}.banner p{font-size:12px;color:#cbd5e1;margin-bottom:12px}
-.btn-glow{background:linear-gradient(135deg,#8b5cf6,#3b82f6);border:0;border-radius:12px;padding:10px 14px;color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer}
-.btn-glow.claimed{background:rgba(255,255,255,.12);color:var(--mut)}
+.logo{font-weight:900;font-size:19px}.logo span{background:linear-gradient(135deg,#c084fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bal{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(30,26,64,.95),rgba(17,15,38,.95));border:1px solid var(--bdr2);padding:5px 6px 5px 12px;border-radius:99px;box-shadow:0 4px 20px rgba(124,58,237,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.plus{width:28px;height:28px;border-radius:50%;border:0;background:linear-gradient(135deg,#9333ea,#2563eb);color:#fff;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 0 14px rgba(147,51,234,.7)}
+.wrap{max-width:500px;margin:0 auto}.page{display:none}.page.active{display:block}
+.banner{background:linear-gradient(135deg,#3b0764,#1e1b4b 55%,#172554);border:1px solid rgba(192,132,252,.5);border-radius:24px;padding:20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 18px 40px rgba(59,7,100,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:4px 9px;border-radius:7px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.35);color:var(--cyan);margin-bottom:8px}
+.banner h2{font-size:20px;margin-bottom:6px}.banner p{font-size:12px;color:#cbd5e1;margin-bottom:14px}
+.btn-glow{background:linear-gradient(135deg,#9333ea,#3b82f6);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:11px 16px;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.5)}
+.btn-glow.claimed{background:rgba(255,255,255,.1);border-color:transparent;box-shadow:none;color:var(--mut)}
 .sec{margin-bottom:22px}.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:6px;box-shadow:0 0 8px var(--grn)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:6px;box-shadow:0 0 10px var(--grn)}
 .live{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.live::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;min-width:150px}
-.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#2563eb);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:20px;padding:14px;min-height:175px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .15s}
-.card:active{transform:scale(.95)}
-.art{width:76px;height:76px;margin:0 auto 8px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
-.tag{font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase}
-.card h4{font-size:16px;margin:2px 0}.card p{font-size:11px;color:var(--mut)}
-.stage{background:var(--card);border:1px solid var(--bdr);border-radius:22px;padding:18px;min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
-.gbtn{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--purp),var(--blue));color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:15px;cursor:pointer}
-.gbtn.ok{background:linear-gradient(135deg,#059669,var(--grn))}
-.cow-zone{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(244,114,182,.25),rgba(124,58,237,.12));border:2px solid rgba(244,114,182,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.chip{flex-shrink:0;background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:9px 12px;display:flex;align-items:center;gap:9px;min-width:155px}
+.av{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:linear-gradient(165deg,rgba(32,28,68,.92),rgba(15,13,34,.96));border:1px solid var(--bdr);border-radius:22px;padding:16px 14px;min-height:185px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 10px 25px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .16s}
+.card:active{transform:scale(.95)}.art{width:86px;height:86px;margin:0 auto 8px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))}
+.tag{font-size:10px;font-weight:800;color:var(--cyan);text-transform:uppercase}.card h4{font-size:16px;margin:3px 0}.card p{font-size:11px;color:var(--mut)}
+.stage{background:linear-gradient(180deg,rgba(22,19,46,.94),rgba(11,10,24,.98));border:1px solid var(--bdr2);border-radius:24px;padding:20px;min-height:415px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.gbtn{width:100%;padding:15px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#2563eb);color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 24px rgba(124,58,237,.45)}
+.gbtn.ok{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 10px 24px rgba(16,185,129,.45)}
+.cow-zone{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(244,114,182,.38),rgba(124,58,237,.15) 65%,transparent);border:2px solid rgba(244,114,182,.6);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:0 0 40px rgba(244,114,182,.35),inset 0 0 25px rgba(255,255,255,.15)}
 .cow-zone:active{transform:scale(.92)}
-.sky{width:100%;height:210px;background:radial-gradient(circle at bottom,#1e1b4b,#090814);border-radius:16px;border:1px solid var(--bdr);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.mult{font-family:Montserrat,sans-serif;font-size:40px;font-weight:900;z-index:2}
-.ship{position:absolute;bottom:16px;left:22px;width:62px;height:62px;transition:transform .09s linear}
-.pills{display:flex;gap:8px;width:100%;margin:10px 0}.pill{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--bdr);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-.pill.active{background:rgba(124,58,237,.35);border-color:#a855f7}
-.row{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:rgba(12,10,26,.94);backdrop-filter:blur(16px);border-top:1px solid var(--bdr);display:flex;justify-content:space-around;align-items:center;z-index:100}
-.nbtn{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;cursor:pointer}
-.nbtn.active{color:#fff}
+.sky{width:100%;height:230px;background:radial-gradient(circle at 50% 100%,#1e1b4b,#05040c 85%);border-radius:18px;border:1px solid var(--bdr2);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 35px rgba(0,0,0,.85)}
+.mult{font-family:Montserrat,sans-serif;font-size:44px;font-weight:900;z-index:3;text-shadow:0 4px 25px rgba(56,189,248,.6)}
+.ship{position:absolute;bottom:18px;left:22px;width:68px;height:68px;z-index:2;filter:drop-shadow(0 0 14px rgba(56,189,248,.75));transition:transform .08s linear}
+.pills{display:flex;gap:8px;width:100%;margin:10px 0}.pill{flex:1;padding:11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--bdr);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.pill.active{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(37,99,235,.45));border-color:#c084fc}
+.row{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:68px;background:rgba(9,8,20,.92);backdrop-filter:blur(18px);border-top:1px solid var(--bdr);display:flex;justify-content:space-around;align-items:center;z-index:100}
+.nbtn{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer}.nbtn.active{color:#fff}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
 .shake{animation:shake .4s infinite}
 </style>
-</head><body>
+</head>
+<body>
 <div id="toasts" class="toasts"></div>
-
 <header class="hdr">
-    <div class="brand" onclick="go('home')">
-        <svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#lg)"/><path d="M22 18V46M22 32L40 18M28 28L42 46" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="lg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#A855F7"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs></svg>
-        <span class="logo">KUZIQ<span>PLAY</span></span>
-    </div>
-    <div class="bal">
-        <svg width="20" height="20" viewBox="0 0 64 64"><path d="M32 6L39.8 21.8L57.2 24.3L44.6 36.6L47.6 54L32 45.8L16.4 54L19.4 36.6L6.8 24.3L24.2 21.8L32 6Z" fill="#FBBF24"/></svg>
-        <b id="bal">1 000</b>
-        <button class="plus" onclick="refill()">+</button>
-    </div>
+<div class="brand" onclick="go('home')"><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#lg)"/><path d="M22 18V46M22 32L40 18M28 28L42 46" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="lg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#A855F7"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs></svg><span class="logo">KUZIQ<span>PLAY</span></span></div>
+<div class="bal"><svg width="20" height="20" viewBox="0 0 64 64"><path d="M32 6L39.8 21.8L57.2 24.3L44.6 36.6L47.6 54L32 45.8L16.4 54L19.4 36.6L6.8 24.3L24.2 21.8L32 6Z" fill="#FBBF24"/></svg><b id="bal">1 000</b><button class="plus" onclick="refill()">+</button></div>
 </header>
-
 <main class="wrap">
-    <section id="p-home" class="page active">
-        <div class="banner">
-            <div style="max-width:68%">
-                <span class="badge">СЕЗОН 1 • FREE ТУРНИР</span>
-                <h2>Кубок KuziqPlay</h2>
-                <p>Собирай игровые звёзды и занимай топ лидеров!</p>
-                <button class="btn-glow" id="daily-btn" onclick="daily()">Забрать бонус (+500)</button>
-            </div>
-            <svg width="88" height="88" viewBox="0 0 120 120" fill="none"><path d="M32 28H20C15 28 14 33 16 39C18 49 26 56 35 58M88 28H100C105 28 106 33 104 39C102 49 94 56 85 58" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/><path d="M32 20H88V48C88 64 75 76 60 76C45 76 32 64 32 48V20Z" fill="#F59E0B"/><rect x="53" y="74" width="14" height="16" fill="#D97706"/><rect x="38" y="88" width="44" height="16" rx="6" fill="#4F46E5"/></svg>
-        </div>
-
-        <div class="sec">
-            <div class="shdr"><div><span class="dot"></span><b>LIVE ИГРОКИ</b></div><span style="font-size:12px;color:var(--grn)" id="onl">142 в сети</span></div>
-            <div id="live" class="live"></div>
-        </div>
-
-        <div class="sec">
-            <div class="shdr"><h3>Все игры</h3><span style="font-size:12px;color:var(--mut)">Демо (0 ₽)</span></div>
-            <div class="grid">
-                <div class="card" onclick="play('cow')"><div class="art" id="ic-cow"></div><div><span class="tag">Кликер</span><h4>Коровка</h4><p>Собирай молочные звёзды</p></div></div>
-                <div class="card" onclick="play('rocket')"><div class="art" id="ic-rocket"></div><div><span class="tag">Полёт</span><h4>Ракета</h4><p>Успей забрать множитель</p></div></div>
-                <div class="card" onclick="play('upgrade')"><div class="art" id="ic-upgrade"></div><div><span class="tag">Прокачка</span><h4>Апгрейд</h4><p>Улучшай уровень кристалла</p></div></div>
-                <div class="card" onclick="play('cases')"><div class="art" id="ic-cases"></div><div><span class="tag">Боксы</span><h4>Кейсы</h4><p>Открывай бесплатные кейсы</p></div></div>
-            </div>
-        </div>
-    </section>
-
-    <section id="p-game" class="page">
-        <div class="shdr">
-            <button onclick="go('home')" style="background:var(--card);border:1px solid var(--bdr);color:#fff;padding:8px 12px;border-radius:10px;font-weight:700">← Назад</button>
-            <h3 id="g-title">Игра</h3>
-            <span style="font-size:11px;color:var(--grn);font-weight:800">FREE</span>
-        </div>
-        <div id="stage" class="stage"></div>
-    </section>
-
-    <section id="p-top" class="page">
-        <div class="shdr"><h2>Таблица лидеров</h2><button onclick="renderTop()" style="background:rgba(124,58,237,.2);border:1px solid var(--bdr2);color:#fff;padding:5px 10px;border-radius:99px;font-size:12px">Обновить</button></div>
-        <div id="top-list"></div>
-    </section>
-
-    <section id="p-prof" class="page">
-        <div class="row" style="padding:16px;margin-bottom:14px">
-            <div style="display:flex;align-items:center;gap:12px">
-                <div id="p-av" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:900">KU</div>
-                <div><h3 id="p-name">Игрок</h3><span id="p-id" style="font-size:12px;color:var(--mut)">ID: 0000</span></div>
-            </div>
-            <span id="p-rank" style="font-size:11px;color:var(--cyan);font-weight:700">Новичок</span>
-        </div>
-        <div class="grid" style="margin-bottom:16px">
-            <div class="row" style="flex-direction:column;align-items:flex-start"><span style="font-size:11px;color:var(--mut)">Игр сыграно</span><b id="st-g" style="font-size:18px">0</b></div>
-            <div class="row" style="flex-direction:column;align-items:flex-start"><span style="font-size:11px;color:var(--mut)">Рекорд звёзд</span><b id="st-m" style="font-size:18px">1 000</b></div>
-        </div>
-        <h4 style="margin-bottom:8px">История</h4>
-        <div id="hist"></div>
-    </section>
+<section id="p-home" class="page active">
+<div class="banner"><div style="max-width:68%"><span class="badge">СЕЗОН 1 • FREE ТУРНИР</span><h2>Кубок KuziqPlay</h2><p>Собирай игровые звёзды и занимай топ лидеров!</p><button class="btn-glow" id="daily-btn" onclick="daily()">Забрать бонус (+500)</button></div><svg width="88" height="88" viewBox="0 0 120 120" fill="none"><path d="M32 28H20C15 28 14 33 16 39C18 49 26 56 35 58M88 28H100C105 28 106 33 104 39C102 49 94 56 85 58" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/><path d="M32 20H88V48C88 64 75 76 60 76C45 76 32 64 32 48V20Z" fill="#F59E0B"/><rect x="53" y="74" width="14" height="16" fill="#D97706"/><rect x="38" y="88" width="44" height="16" rx="6" fill="#4F46E5"/></svg></div>
+<div class="sec"><div class="shdr"><div><span class="dot"></span><b>LIVE ИГРОКИ</b></div><span style="font-size:12px;color:var(--grn)">142 в сети</span></div><div id="live" class="live"></div></div>
+<div class="sec"><div class="shdr"><h3>Все игры</h3><span style="font-size:12px;color:var(--mut)">Демо (0 ₽)</span></div><div class="grid">
+<div class="card" onclick="play('cow')"><div class="art" id="ic-cow"></div><div><span class="tag">Кликер</span><h4>Коровка</h4><p>Собирай молочные звёзды</p></div></div>
+<div class="card" onclick="play('rocket')"><div class="art" id="ic-rocket"></div><div><span class="tag">Полёт</span><h4>Ракета</h4><p>Успей забрать множитель</p></div></div><div class="card" onclick="play('upgrade')"><div class="art" id="ic-upgrade"></div><div><span class="tag">Прокачка</span><h4>Апгрейд</h4><p>Улучшай уровень кристалла</p></div></div>
+<div class="card" onclick="play('cases')"><div class="art" id="ic-cases"></div><div><span class="tag">Боксы</span><h4>Кейсы</h4><p>Открывай бесплатные кейсы</p></div></div>
+</div></div></section>
+<section id="p-game" class="page"><div class="shdr"><button onclick="go('home')" style="background:var(--card);border:1px solid var(--bdr);color:#fff;padding:8px 12px;border-radius:10px;font-weight:700">← Назад</button><h3 id="g-title">Игра</h3><span style="font-size:11px;color:var(--grn);font-weight:800">FREE</span></div><div id="stage" class="stage"></div></section>
+<section id="p-top" class="page"><div class="shdr"><h2>Таблица лидеров</h2><button onclick="renderTop()" style="background:rgba(124,58,237,.2);border:1px solid var(--bdr2);color:#fff;padding:5px 10px;border-radius:99px;font-size:12px">Обновить</button></div><div id="top-list"></div></section>
+<section id="p-prof" class="page"><div class="row" style="padding:16px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:12px"><div id="p-av" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:900">KU</div><div><h3 id="p-name">Игрок</h3><span id="p-id" style="font-size:12px;color:var(--mut)">ID: 0000</span></div></div><span style="font-size:11px;color:var(--cyan);font-weight:700">PRO</span></div><div class="grid" style="margin-bottom:16px"><div class="row" style="flex-direction:column;align-items:flex-start"><span style="font-size:11px;color:var(--mut)">Игр сыграно</span><b id="st-g" style="font-size:18px">0</b></div><div class="row" style="flex-direction:column;align-items:flex-start"><span style="font-size:11px;color:var(--mut)">Рекорд звёзд</span><b id="st-m" style="font-size:18px">1 000</b></div></div><h4 style="margin-bottom:8px">История</h4><div id="hist"></div></section>
 </main>
-
 <nav class="nav">
-    <button class="nbtn active" id="nb-home" onclick="go('home')"><span>🎮</span><span>Игры</span></button>
-    <button class="nbtn" id="nb-top" onclick="go('top')"><span>🏆</span><span>Топ</span></button>
-    <button class="nbtn" id="nb-prof" onclick="go('prof')"><span>👤</span><span>Профиль</span></button>
+<button class="nbtn active" id="nb-home" onclick="go('home')"><span>🎮</span><span>Игры</span></button>
+<button class="nbtn" id="nb-top" onclick="go('top')"><span>🏆</span><span>Топ</span></button>
+<button class="nbtn" id="nb-prof" onclick="go('prof')"><span>👤</span><span>Профиль</span></button>
 </nav>
 <script>
 const SVG={
-cow:`<svg viewBox="0 0 120 120" fill="none"><path d="M36 28C30 16 22 16 20 22C18 28 26 35 33 36M84 28C90 16 98 16 100 22C102 28 94 35 87 36" fill="#FDE047"/><ellipse cx="22" cy="48" rx="14" ry="8" transform="rotate(-18 22 48)" fill="#CBD5E1"/><ellipse cx="98" cy="48" rx="14" ry="8" transform="rotate(18 98 48)" fill="#CBD5E1"/><rect x="28" y="26" width="64" height="72" rx="30" fill="#F8FAFC"/><path d="M62 26C76 26 88 34 90 48C80 52 68 48 64 38C61 32 60 28 62 26Z" fill="#475569"/><circle cx="45" cy="54" r="6" fill="#0F172A"/><circle cx="43" cy="52" r="2" fill="#fff"/><circle cx="75" cy="54" r="6" fill="#0F172A"/><circle cx="73" cy="52" r="2" fill="#fff"/><rect x="30" y="64" width="60" height="36" rx="18" fill="#F472B6"/><ellipse cx="47" cy="81" rx="5" ry="7" fill="#9D174D"/><ellipse cx="73" cy="81" rx="5" ry="7" fill="#9D174D"/></svg>`,
-rocket:`<svg viewBox="0 0 120 120" fill="none"><path d="M48 86C48 86 44 102 60 114C76 102 72 86 72 86H48Z" fill="#F97316"/><path d="M38 64L20 84L38 82V64ZM82 64L100 84L82 82V64Z" fill="#3B82F6"/><path d="M60 14C43 32 38 56 38 84H82C82 56 77 32 60 14Z" fill="#F8FAFC"/><path d="M60 14C51 24 46 34 43 44H77C74 34 69 24 60 14Z" fill="#2563EB"/><circle cx="60" cy="58" r="12" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/><circle cx="57" cy="55" r="4" fill="#BAE6FD"/></svg>`,
-upgrade:`<svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="44" stroke="rgba(168,85,247,0.4)" stroke-width="4" stroke-dasharray="10 6"/><polygon points="60,16 94,44 80,98 40,98 26,44" fill="#8B5CF6" stroke="#F5D0FE" stroke-width="2"/><polygon points="60,16 78,46 60,82 42,46" fill="rgba(255,255,255,0.28)"/><path d="M60 40V68M60 40L50 50M60 40L70 50" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-cases:`<svg viewBox="0 0 120 120" fill="none"><rect x="22" y="48" width="76" height="52" rx="12" fill="#312E81" stroke="#818CF8" stroke-width="2"/><rect x="16" y="30" width="88" height="24" rx="8" fill="#7C3AED" stroke="#C084FC" stroke-width="2"/><rect x="52" y="30" width="16" height="70" fill="#FBBF24"/><rect x="46" y="46" width="28" height="18" rx="6" fill="#FEF08A" stroke="#D97706" stroke-width="2"/></svg>`
+cow:`<svg viewBox="0 0 120 120" fill="none"><defs><radialGradient id="cg1" cx="35%" cy="25%" r="75%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/></radialGradient><linearGradient id="cg2" x1="30" y1="60" x2="90" y2="105" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F9A8D4"/><stop offset="50%" stop-color="#F472B6"/><stop offset="100%" stop-color="#BE185D"/></linearGradient><linearGradient id="cg3" x1="20" y1="15" x2="40" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M36 28C29 14 20 15 18 22C16 29 25 36 33 37" fill="url(#cg3)"/><path d="M84 28C91 14 100 15 102 22C104 29 95 36 87 37" fill="url(#cg3)"/><ellipse cx="21" cy="48" rx="15" ry="8" transform="rotate(-20 21 48)" fill="#94A3B8"/><ellipse cx="99" cy="48" rx="15" ry="8" transform="rotate(20 99 48)" fill="#94A3B8"/><rect x="27" y="25" width="66" height="74" rx="32" fill="url(#cg1)" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/><path d="M62 25C77 25 89 34 92 49C81 53 68 49 64 38C61 32 60 28 62 25Z" fill="#334155"/><ellipse cx="45" cy="54" rx="6.5" ry="7.5" fill="#090D16"/><circle cx="43" cy="51" r="2.5" fill="#fff"/><ellipse cx="75" cy="54" rx="6.5" ry="7.5" fill="#090D16"/><circle cx="73" cy="51" r="2.5" fill="#fff"/><rect x="29" y="63" width="62" height="38" rx="19" fill="url(#cg2)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/><ellipse cx="47" cy="81" rx="5.5" ry="8" fill="#831843"/><ellipse cx="73" cy="81" rx="5.5" ry="8" fill="#831843"/><path d="M40 69C50 66 70 66 80 69" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+rocket:`<svg viewBox="0 0 120 120" fill="none"><defs><linearGradient id="rb1" x1="35" y1="15" x2="85" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#475569"/></linearGradient><linearGradient id="rn1" x1="45" y1="10" x2="75" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient><linearGradient id="rf1" x1="60" y1="84" x2="60" y2="116" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FEF08A"/><stop offset="45%" stop-color="#F97316"/><stop offset="100%" stop-color="#DC2626"/></linearGradient></defs><path d="M47 85C47 85 42 104 60 116C78 104 73 85 73 85H47Z" fill="url(#rf1)"/><path d="M38 62L18 85L38 82V62ZM82 62L102 85L82 82V62Z" fill="#2563EB" stroke="#60A5FA" stroke-width="1.5"/><path d="M60 12C42 31 37 56 37 85H83C83 56 78 31 60 12Z" fill="url(#rb1)"/><path d="M60 12C50 23 45 34 42 45H78C75 34 70 23 60 12Z" fill="url(#rn1)"/><circle cx="60" cy="58" r="13" fill="#0F172A" stroke="#38BDF8" stroke-width="3.5"/><circle cx="56" cy="54" r="4.5" fill="#E0F2FE"/><rect x="56" y="75" width="8" height="16" rx="4" fill="#3B82F6"/></svg>`,
+upgrade:`<svg viewBox="0 0 120 120" fill="none"><defs><linearGradient id="ug1" x1="25" y1="15" x2="95" y2="105" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F0ABFC"/><stop offset="45%" stop-color="#9333EA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><circle cx="60" cy="60" r="46" stroke="url(#ug1)" stroke-width="3" stroke-dasharray="12 6"/><polygon points="60,14 96,44 82,100 38,100 24,44" fill="url(#ug1)" stroke="#FAE8FF" stroke-width="2"/><polygon points="60,14 80,46 60,84 40,46" fill="rgba(255,255,255,0.32)"/><polygon points="60,14 60,84 40,46" fill="rgba(255,255,255,0.18)"/><path d="M60 40V68M60 40L49 51M60 40L71 51" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+cases:`<svg viewBox="0 0 120 120" fill="none"><defs><linearGradient id="bx1" x1="20" y1="45" x2="100" y2="104" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient><linearGradient id="bx2" x1="15" y1="24" x2="105" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C084FC"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient><linearGradient id="bx3" x1="50" y1="28" x2="70" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><rect x="21" y="47" width="78" height="54" rx="14" fill="url(#bx1)" stroke="#818CF8" stroke-width="2"/><rect x="15" y="28" width="90" height="25" rx="9" fill="url(#bx2)" stroke="#E9D5FF" stroke-width="2"/><rect x="51" y="28" width="18" height="73" fill="url(#bx3)"/><rect x="44" y="45" width="32" height="20" rx="7" fill="#FEF9C3" stroke="#B45309" stroke-width="2.5"/><circle cx="60" cy="55" r="3" fill="#B45309"/></svg>`
 };
-
 let S={id:"1001",name:"Игрок Kuziq",stars:1000,max:1000,games:0,lvl:1,daily:null,hist:[]};
 let tmr1=null,tmr2=null;
-
 function init(){
     try{const tg=window.Telegram.WebApp;tg.ready();tg.expand();const u=tg.initDataUnsafe.user;if(u){S.id=String(u.id);S.name=u.first_name||"Игрок";}}catch(e){}
     const d=localStorage.getItem("kp_v2");if(d)try{S=Object.assign(S,JSON.parse(d));}catch(e){}
@@ -163,31 +102,13 @@ function updUI(){
     document.getElementById("bal").textContent=S.stars.toLocaleString("ru-RU");
     const b=document.getElementById("daily-btn");
     if(S.daily===new Date().toDateString()){b.classList.add("claimed");b.textContent="Получено сегодня ✓";}
-    document.getElementById("p-name").textContent=S.name;
-    document.getElementById("p-id").textContent="ID: "+S.id;
+    document.getElementById("p-name").textContent=S.name;document.getElementById("p-id").textContent="ID: "+S.id;
     document.getElementById("p-av").textContent=S.name.slice(0,2).toUpperCase();
-    document.getElementById("st-g").textContent=S.games;
-    document.getElementById("st-m").textContent=S.max.toLocaleString("ru-RU");
+    document.getElementById("st-g").textContent=S.games;document.getElementById("st-m").textContent=S.max.toLocaleString("ru-RU");
     document.getElementById("hist").innerHTML=S.hist.map(x=>`<div class="row"><span>${x.r}</span><b style="color:${x.p?'#10b981':'#94a3b8'}">${x.d}</b></div>`).join("")||'<div class="row">Пока пусто</div>';
 }
-
-function go(p){
-    clearInterval(tmr1);clearInterval(tmr2);
-    document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
-    document.getElementById("p-"+p).classList.add("active");
-    document.querySelectorAll(".nbtn").forEach(e=>e.classList.remove("active"));
-    const nb=document.getElementById("nb-"+p);if(nb)nb.classList.add("active");
-    if(p==="top")renderTop();
-}
-
-function part(el,x,y,col,sz,dy){
-    const p=document.createElement("div");
-    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${col};pointer-events:none;transition:all .6s ease-out;opacity:.9`;
-    el.appendChild(p);
-    requestAnimationFrame(()=>{p.style.transform=`translate(${(Math.random()-.5)*40}px,${dy}px) scale(2.2)`;p.style.opacity="0";});
-    setTimeout(()=>p.remove(),610);
-}
-
+function go(p){clearInterval(tmr1);clearInterval(tmr2);document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));document.getElementById("p-"+p).classList.add("active");document.querySelectorAll(".nbtn").forEach(e=>e.classList.remove("active"));const nb=document.getElementById("nb-"+p);if(nb)nb.classList.add("active");if(p==="top")renderTop();}
+function part(el,x,y,col,sz,dy){const p=document.createElement("div");p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${col};pointer-events:none;transition:all .6s ease-out;opacity:.9`;el.appendChild(p);requestAnimationFrame(()=>{p.style.transform=`translate(${(Math.random()-.5)*40}px,${dy}px) scale(2.2)`;p.style.opacity="0";});setTimeout(()=>p.remove(),610);}
 function play(g){
     go("game");
     const st=document.getElementById("stage");
@@ -196,19 +117,21 @@ function play(g){
 
     if(g==="cow"){
         let m=0;
-        st.innerHTML=`<div style="text-align:center"><span style="font-size:12px;color:var(--mut)">Кликай по коровке!</span><h3 style="margin-top:8px">Собрано: <span id="cm" style="color:var(--gold)">0</span></h3></div><div class="cow-zone" id="cz" style="box-shadow:0 0 30px rgba(244,114,182,.35)"><div style="width:125px;height:125px">${SVG.cow}</div></div><button class="gbtn ok" id="cc">Забрать (+0)</button>`;
+        st.innerHTML=`<div style="text-align:center"><span style="font-size:12px;color:var(--mut)">Кликай по коровке!</span><h3 style="margin-top:8px">Собрано: <span id="cm" style="color:var(--gold)">0</span></h3></div><div class="cow-zone" id="cz"><div style="width:130px;height:130px">${SVG.cow}</div></div><button class="gbtn ok" id="cc">Забрать (+0)</button>`;
         document.getElementById("cz").onclick=(e)=>{
             m+=5;document.getElementById("cm").textContent=m;document.getElementById("cc").textContent=`Забрать (+${m})`;
             const r=e.currentTarget.getBoundingClientRect();
-            for(let i=0;i<4;i++)part(e.currentTarget,e.clientX-r.left,e.clientY-r.top,i%2?"#fff":"#fbbf24",8,-50);
+            for(let i=0;i<5;i++)part(e.currentTarget,e.clientX-r.left,e.clientY-r.top,i%2?"#fff":"#fbbf24",8,-55);
         };
         document.getElementById("cc").onclick=()=>{if(!m)return;add(m,"Коровка");S.games++;save();toast(`+${m} звёзд!`);m=0;document.getElementById("cm").textContent=0;document.getElementById("cc").textContent="Забрать (+0)";};
     }
 
     if(g==="rocket"){
         let fly=false,x=1,cr=1;
-        st.innerHTML=`<div class="sky" id="sky"><div class="mult" id="rm">1.00x</div><div class="ship" id="rs">${SVG.rocket}</div></div><span style="font-size:12px;color:var(--mut)">Полёт на 100 игровых очков</span><button class="gbtn" id="rb">Запустить ракету (100)</button>`;
-        const rb=document.getElementById("rb"),rm=document.getElementById("rm"),rs=document.getElementById("rs"),sky=document.getElementById("sky");
+        st.innerHTML=`<div class="sky" id="sky"><canvas id="scv" width="420" height="230" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div class="mult" id="rm">1.00x</div><div class="ship" id="rs">${SVG.rocket}</div></div><span style="font-size:12px;color:var(--mut)">Полёт на 100 игровых очков</span><button class="gbtn" id="rb">Запустить ракету (100)</button>`;
+        const rb=document.getElementById("rb"),rm=document.getElementById("rm"),rs=document.getElementById("rs"),sky=document.getElementById("sky"),cv=document.getElementById("scv"),ctx=cv.getContext("2d");
+        const stars=Array.from({length:35},()=>({x:Math.random()*420,y:Math.random()*230,s:1+Math.random()*2,v:0.5+Math.random()*1.5}));
+        const drawSky=()=>{ctx.clearRect(0,0,420,230);ctx.fillStyle="rgba(255,255,255,0.65)";stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,6.28);ctx.fill();if(fly){s.x-=s.v*3;s.y+=s.v*1.5;if(s.x<0)s.x=420;if(s.y>230)s.y=0;}});if(document.getElementById("scv"))requestAnimationFrame(drawSky);};drawSky();
         rb.onclick=()=>{
             if(!fly){
                 if(S.stars<100)return toast("Недостаточно звёзд!");
@@ -216,12 +139,13 @@ function play(g){
                 rm.style.color="#38bdf8";rb.className="gbtn ok";rb.textContent="Забрать (100)";
                 tmr2=setInterval(()=>{
                     const sr=rs.getBoundingClientRect(),kr=sky.getBoundingClientRect();
-                    part(sky,sr.left-kr.left+12,sr.top-kr.top+46,"rgba(226,232,240,.75)",14,35);
-                    part(sky,sr.left-kr.left+16,sr.top-kr.top+42,"#f97316",7,25);
-                },65);
+                    part(sky,sr.left-kr.left+10,sr.top-kr.top+50,"rgba(226,232,240,.85)",16,38);
+                    part(sky,sr.left-kr.left+14,sr.top-kr.top+46,"#38bdf8",9,26);
+                    part(sky,sr.left-kr.left+16,sr.top-kr.top+44,"#f97316",7,20);
+                },55);
                 tmr1=setInterval(()=>{
                     x=+(x+0.04).toFixed(2);rm.textContent=x.toFixed(2)+"x";rb.textContent=`Забрать (+${Math.floor(100*x)})`;
-                    const off=Math.min((x-1)*42,125);rs.style.transform=`translate(${off*1.4}px,${-off}px) rotate(18deg)`;
+                    const off=Math.min((x-1)*42,125);rs.style.transform=`translate(${off*1.45}px,${-off}px) rotate(22deg)`;
                     if(x>=cr){clearInterval(tmr1);clearInterval(tmr2);fly=false;rm.style.color="#f43f5e";rm.textContent="Улетела на "+cr+"x";rb.className="gbtn";rb.textContent="Запустить снова (100)";rs.style.transform="none";}
                 },85);
             }else{
@@ -235,7 +159,7 @@ function play(g){
         let ch=50;
         const draw=()=>{
             const rew=Math.floor(150*(100/ch)*0.9);
-            st.innerHTML=`<span style="font-size:12px;color:var(--cyan)">Уровень кристалла: Ур. ${S.lvl}</span><div style="width:125px;height:125px;filter:drop-shadow(0 0 20px rgba(168,85,247,.5))">${SVG.upgrade}</div><span style="font-size:13px">Цена: 150 • Награда: +${rew}</span><div class="pills"><button class="pill ${ch===75?'active':''}" onclick="setCh(75)">75%</button><button class="pill ${ch===50?'active':''}" onclick="setCh(50)">50%</button><button class="pill ${ch===25?'active':''}" onclick="setCh(25)">25%</button></div><button class="gbtn" id="ub">Улучшить (150)</button>`;
+            st.innerHTML=`<span style="font-size:12px;color:var(--cyan)">Уровень кристалла: Ур. ${S.lvl}</span><div style="width:130px;height:130px;filter:drop-shadow(0 0 24px rgba(168,85,247,.55))">${SVG.upgrade}</div><span style="font-size:13px">Цена: 150 • Награда: +${rew}</span><div class="pills"><button class="pill ${ch===75?'active':''}" onclick="setCh(75)">75%</button><button class="pill ${ch===50?'active':''}" onclick="setCh(50)">50%</button><button class="pill ${ch===25?'active':''}" onclick="setCh(25)">25%</button></div><button class="gbtn" id="ub">Улучшить (150)</button>`;
             window.setCh=(v)=>{ch=v;draw();};
             document.getElementById("ub").onclick=()=>{
                 if(S.stars<150)return toast("Недостаточно звёзд!");
@@ -248,7 +172,7 @@ function play(g){
 
     if(g==="cases"){
         const pool=new Array(100,150,250,350,500,800);
-        st.innerHTML=`<span style="font-size:12px;color:var(--mut)">Бесплатный космический бокс</span><div id="cb" style="width:140px;height:140px;filter:drop-shadow(0 10px 20px rgba(124,58,237,.5))">${SVG.cases}</div><span style="font-size:13px;color:var(--gold)">Награды от 100 до 800 ★</span><button class="gbtn" id="ob">Открыть кейс (200)</button>`;
+        st.innerHTML=`<span style="font-size:12px;color:var(--mut)">Бесплатный космический бокс</span><div id="cb" style="width:145px;height:145px;filter:drop-shadow(0 12px 24px rgba(124,58,237,.55))">${SVG.cases}</div><span style="font-size:13px;color:var(--gold)">Награды от 100 до 800 ★</span><button class="gbtn" id="ob">Открыть кейс (200)</button>`;
         document.getElementById("ob").onclick=(e)=>{
             if(S.stars<200)return toast("Недостаточно звёзд!");
             sub(200,"Открытие кейса");S.games++;save();
