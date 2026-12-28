@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>KUZIQ PLAY</title>
-    <!-- Правильный официальный скрипт Telegram -->
     <script src="https://telegram.org"></script>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,8 +11,8 @@
 
     <header class="header">
         <div class="logo-block">
-            <span class="logo-text">Rub<span class="logo-accent">UP</span></span>
-            <span class="online-badge"><span class="dot"></span> 6 381</span>
+            <span class="logo-text">KUZIQ<span class="logo-accent">PLAY</span></span>
+            <span class="online-badge"><span class="dot"></span> 1 420</span>
         </div>
 
         <div class="balance-block">
@@ -28,66 +27,71 @@
     <div class="live-strip">
         <div class="live-tag">● LIVE</div>
         <div class="live-items">
-            <div class="live-card"><span>Franch</span> <b>967 ⭐</b></div>
-            <div class="live-card"><span>Продлим</span> <b>4 697 ⭐</b></div>
             <div class="live-card"><span>Kuziq</span> <b>1 500 ⭐</b></div>
+            <div class="live-card"><span>Alex</span> <b>640 ⭐</b></div>
+            <div class="live-card"><span>Max</span> <b>2 100 ⭐</b></div>
         </div>
     </div>
 
-    <!-- Главный экран -->
+    <!-- ГЛАВНЫЙ ЭКРАН (ЛОББИ) -->
     <main id="lobby-screen">
-        <!-- Баннер с фоновой картинкой img/banner.png -->
-        <div class="tournament-banner" style="background-image: linear-gradient(90deg, rgba(16,28,78,0.92) 45%, rgba(16,28,78,0.2)), url('img/banner.png');">
+        <div class="tournament-banner" style="background-image: linear-gradient(90deg, rgba(16,28,78,0.92) 40%, rgba(16,28,78,0.1)), url('img/banner.png');">
             <div class="banner-info">
-                <h2>ЗИМНИЙ ТУРНИР</h2>
-                <p>3 000 NFT на 3 млн ⭐</p>
-                <button class="btn-banner" onclick="openGame('cow')">К турниру ›</button>
+                <h2>ТУРНИР KUZIQ</h2>
+                <p>Разыгрываем 50 000 ⭐</p>
+                <button class="btn-banner" onclick="openGame('rocket')">Взлететь ›</button>
             </div>
         </div>
 
-        <h3 class="section-title">Игры</h3>
+        <h3 class="section-title">Все игры</h3>
         <div class="games-grid">
-            <!-- Карточка Апгрейд с картинкой img/upgrade.png -->
+            <div class="game-card" style="background-image: url('img/cow.png');" onclick="openGame('cow')">
+                <span class="players-count">● 412 играют</span>
+                <h4>Коровка</h4>
+            </div>
+
             <div class="game-card" style="background-image: url('img/upgrade.png');" onclick="openGame('upgrade')">
-                <span class="players-count">● 1 306 играют</span>
+                <span class="players-count">● 685 играют</span>
                 <h4>Апгрейд</h4>
             </div>
 
-            <!-- Карточка Коровка с картинкой img/cow.png -->
-            <div class="game-card" style="background-image: url('img/cow.png');" onclick="openGame('cow')">
-                <span class="players-count">● 763 играют</span>
-                <h4>Коровка</h4>
+            <div class="game-card" style="background-image: url('img/rocket.png');" onclick="openGame('rocket')">
+                <span class="players-count">● 530 играют</span>
+                <h4>Ракета</h4>
+            </div>
+
+            <div class="game-card" style="background-image: url('img/cases.png');" onclick="openGame('cases')">
+                <span class="players-count">● 290 играют</span>
+                <h4>Кейсы</h4>
             </div>
         </div>
     </main>
 
-    <!-- Полноценная игра «Коровка» по шагам -->
-    <section id="game-cow-screen" class="hidden">
+    <!-- ИГРА 1: КОРОВКА -->
+    <section id="game-cow-screen" class="game-screen hidden">
         <div class="game-header">
             <button class="btn-back" onclick="backToLobby()">← Назад</button>
             <h3>🐮 Коровка</h3>
         </div>
 
-        <!-- Полосы дороги -->
         <div class="road-container" id="road-steps">
-            <div class="road-lane" data-step="1"><span>x1.2</span><div class="cow-avatar">🐮</div></div>
-            <div class="road-lane" data-step="2"><span>x1.5</span></div>
-            <div class="road-lane" data-step="3"><span>x2.0</span></div>
-            <div class="road-lane" data-step="4"><span>x3.0</span></div>
-            <div class="road-lane" data-step="5"><span>x5.0</span></div>
+            <div class="road-lane"><span>x1.2</span><div class="cow-avatar">🐮</div></div>
+            <div class="road-lane"><span>x1.5</span></div>
+            <div class="road-lane"><span>x2.0</span></div>
+            <div class="road-lane"><span>x3.0</span></div>
+            <div class="road-lane"><span>x5.0</span></div>
         </div>
 
         <div id="cow-status" class="status-text">Выберите ставку и нажмите «Начать»</div>
 
         <div class="controls-box">
             <div class="bet-inputs">
-                <button onclick="setBet(10)">10 ⭐</button>
-                <button onclick="setBet(20)">20 ⭐</button>
-                <button onclick="setBet(50)">50 ⭐</button>
-                <button onclick="setBet(100)">100 ⭐</button>
+                <button onclick="setBet('cow-bet', 10)">10 ⭐</button>
+                <button onclick="setBet('cow-bet', 20)">20 ⭐</button>
+                <button onclick="setBet('cow-bet', 50)">50 ⭐</button>
+                <button onclick="setBet('cow-bet', 100)">100 ⭐</button>
             </div>
-            <input type="number" id="bet-amount" value="10" min="1">
-            
+            <input type="number" id="cow-bet" class="bet-field" value="10" min="1">
             <button id="start-cow-btn" class="btn-action" onclick="startCowRound()">Начать игру</button>
             <div id="active-round-btns" class="round-actions hidden">
                 <button class="btn-step" onclick="makeCowStep()">Шаг вперед 🐾</button>
@@ -96,12 +100,95 @@
         </div>
     </section>
 
+    <!-- ИГРА 2: АПГРЕЙД -->
+    <section id="game-upgrade-screen" class="game-screen hidden">
+        <div class="game-header">
+            <button class="btn-back" onclick="backToLobby()">← Назад</button>
+            <h3>🛡️ Апгрейд</h3>
+        </div>
+
+        <div class="arena-box">
+            <div class="upgrade-chance" id="upg-chance-display">50%</div>
+            <div class="upgrade-mult" id="upg-mult-display">Множитель x2.00</div>
+            <div id="upg-status" class="status-text">Выберите множитель и испытайте удачу</div>
+        </div>
+
+        <div class="controls-box">
+            <div class="bet-inputs">
+                <button onclick="selectUpgMult(1.5, 65)">x1.5 (65%)</button>
+                <button onclick="selectUpgMult(2.0, 48)">x2.0 (48%)</button>
+                <button onclick="selectUpgMult(3.0, 32)">x3.0 (32%)</button>
+                <button onclick="selectUpgMult(5.0, 18)">x5.0 (18%)</button>
+            </div>
+            <input type="number" id="upg-bet" class="bet-field" value="20" min="1">
+            <button class="btn-action" onclick="playUpgrade()">Улучшить ⭐</button>
+        </div>
+    </section>
+
+    <!-- ИГРА 3: РАКЕТА (КРАШ) -->
+    <section id="game-rocket-screen" class="game-screen hidden">
+        <div class="game-header">
+            <button class="btn-back" onclick="backToLobby()">← Назад</button>
+            <h3>🚀 Ракета</h3>
+        </div>
+
+        <div class="arena-box">
+            <div id="rocket-icon" style="font-size: 50px; transition: transform 0.2s;">🚀</div>
+            <div id="rocket-mult" class="big-mult">x1.00</div>
+            <div id="rocket-status" class="status-text">Успейте забрать до взрыва!</div>
+        </div>
+
+        <div class="controls-box">
+            <div class="bet-inputs">
+                <button onclick="setBet('rocket-bet', 10)">10 ⭐</button>
+                <button onclick="setBet('rocket-bet', 25)">25 ⭐</button>
+                <button onclick="setBet('rocket-bet', 50)">50 ⭐</button>
+                <button onclick="setBet('rocket-bet', 100)">100 ⭐</button>
+            </div>
+            <input type="number" id="rocket-bet" class="bet-field" value="10" min="1">
+            <button id="rocket-start-btn" class="btn-action" onclick="startRocket()">Запустить 🚀</button>
+            <button id="rocket-cashout-btn" class="btn-cashout hidden" style="width: 100%;" onclick="cashoutRocket()">Забрать <span id="rocket-win-val">0</span> ⭐</button>
+        </div>
+    </section>
+
+    <!-- ИГРА 4: КЕЙСЫ -->
+    <section id="game-cases-screen" class="game-screen hidden">
+        <div class="game-header">
+            <button class="btn-back" onclick="backToLobby()">← Назад</button>
+            <h3>🎁 Кейсы</h3>
+        </div>
+
+        <div id="case-result-box" class="arena-box">
+            <div style="font-size: 60px;">🎁</div>
+            <div id="case-status" class="status-text">Откройте кейс и выиграйте до x5!</div>
+        </div>
+
+        <div class="cases-list">
+            <div class="case-item">
+                <div>
+                    <h4>Звездный бокс</h4>
+                    <p>Выигрыш от 5 ⭐ до 100 ⭐</p>
+                </div>
+                <button class="btn-topup" onclick="openCase(20, 5, 100)">Открыть за 20 ⭐</button>
+            </div>
+
+            <div class="case-item">
+                <div>
+                    <h4>Космический сундук</h4>
+                    <p>Выигрыш от 25 ⭐ до 500 ⭐</p>
+                </div>
+                <button class="btn-topup" onclick="openCase(100, 25, 500)">Открыть за 100 ⭐</button>
+            </div>
+        </div>
+    </section>
+
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="backToLobby()">🎮 Игры</button>
-        <button class="nav-item" onclick="openTopUp()">🎁 Кейсы</button>
-        <button class="nav-item" onclick="openTopUp()">⭐ Бонусы</button>
+        <button class="nav-item" onclick="openGame('cases')">🎁 Кейсы</button>
+        <button class="nav-item" onclick="openTopUp()">⭐ Пополнить</button>
     </nav>
 
     <script src="app.js"></script>
 </body>
 </html>
+
