@@ -1,279 +1,107 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KuzUP</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:#121420;--card:#1b1e2e;--card2:#25293e;--purple:#6b5ce7;--grad:linear-gradient(135deg,#7465f2,#5848d6);--gold:#ffcc33;--green:#2ecc71;--muted:#8e94b0}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:#fff;padding-bottom:85px;overflow-x:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(18,20,32,.92);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:900}
-.logo span{color:var(--gold)}
-.online{font-size:13px;font-weight:700;color:#d0d5e8;display:flex;align-items:center;gap:5px}
-.online::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
-.wallet{display:flex;align-items:center;gap:8px}
-.pill{background:var(--card);padding:7px 12px;border-radius:20px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.07)}
-.btn-dep{background:var(--grad);border:none;color:#fff;font-weight:700;font-size:13px;padding:8px 15px;border-radius:20px;cursor:pointer}
-.banner{margin:6px 14px 12px;padding:18px;border-radius:22px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:url('get_preview_url%20(8).jpeg') right center/cover,#16224a;min-height:155px}
-.banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,22,48,.92) 38%,rgba(15,22,48,.2) 100%);z-index:1}
-.banner-in{position:relative;z-index:2;max-width:65%}
-.banner h2{font-size:23px;font-weight:900;line-height:1.05;text-transform:uppercase}
-.banner h2 span{color:#70a1ff}
-.banner .prize{color:var(--gold);font-weight:800;font-size:13px;margin-top:6px}
-.banner .date{color:#b8c6e8;font-size:12px;margin:2px 0 12px}
-.banner-cta{background:var(--grad);border:none;color:#fff;padding:8px 16px;border-radius:14px;font-weight:700;font-size:13px;cursor:pointer}
-.live-row{display:flex;align-items:center;gap:8px;padding:0 14px 14px;overflow-x:auto;scrollbar-width:none}
-.live-row::-webkit-scrollbar{display:none}
-.live-tag{background:var(--card);color:var(--green);writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 4px;border-radius:10px;font-size:10px;font-weight:900;flex-shrink:0}
-.live-card{background:var(--card);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:136px;border:1px solid rgba(255,255,255,.05)}
-.live-ava{width:32px;height:32px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:17px}
-.live-nick{font-size:12px;font-weight:700;color:#e2e6f5}
-.live-sum{font-size:12px;font-weight:800;color:var(--gold)}
-.sec{padding:2px 14px 10px;font-size:20px;font-weight:800}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 14px}
-.g-card{border-radius:22px;padding:12px;height:185px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.1);transition:transform .12s}
-.g-card:active{transform:scale(.96)}
-.g-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 45%,rgba(12,14,22,.88) 100%);z-index:1}
-.bg-upg{background-image:url('get_preview_url%20(4).jpeg')}
-.bg-cow{background-image:url('get_preview_url%20(5).jpeg')}
-.bg-rkt{background-image:url('get_preview_url%20(6).jpeg')}
-.bg-adv{background-image:url('get_preview_url%20(7).jpeg')}
-.g-top{display:flex;justify-content:space-between;align-items:center;z-index:2}
-.g-on{background:rgba(15,17,28,.75);backdrop-filter:blur(6px);padding:4px 9px;border-radius:10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
-.g-on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
-.g-pvp{background:rgba(107,92,231,.9);padding:3px 7px;border-radius:8px;font-size:10px;font-weight:800}
-.g-bot{z-index:2}
-.g-t{font-size:17px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.9)}
-.g-s{font-size:11px;color:#cfd6ec;margin-top:1px}
-.modal{display:none;position:fixed;inset:0;background:var(--bg);z-index:300;flex-direction:column;padding:16px;overflow-y:auto}
-.modal.active{display:flex}
-.m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.btn-x{width:32px;height:32px;border-radius:50%;background:var(--card2);border:none;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-.pay-card{background:var(--card2);border-radius:18px;padding:18px 12px;text-align:center;position:relative;cursor:pointer}
-.b-tag{position:absolute;top:8px;right:8px;background:var(--purple);font-size:10px;font-weight:800;padding:2px 6px;border-radius:8px}
-.bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.skin-card{background:var(--card);border-radius:18px;padding:12px;border:1px solid rgba(255,255,255,.06);text-align:center}
-.skin-btn{width:100%;background:var(--grad);border:none;color:#fff;padding:9px;border-radius:12px;font-weight:700;font-size:13px;margin-top:8px;cursor:pointer}
-.stage{background:var(--card);border-radius:22px;padding:20px;text-align:center;margin-bottom:14px;min-height:245px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.w-wrap{position:relative;width:165px;height:165px;margin:6px auto}
-.wheel{width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--green) 0deg 172deg,#2d324d 172deg 360deg);border:6px solid #353b59;transition:transform 2.4s cubic-bezier(.15,.85,.25,1);display:flex;align-items:center;justify-content:center}
-.w-in{width:104px;height:104px;background:var(--card);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--gold)}
-.ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid var(--gold);z-index:5}
-.road{display:flex;gap:6px;width:100%;margin:14px 0}
-.step{flex:1;background:var(--card2);border-radius:12px;padding:13px 2px;font-size:12px;font-weight:800}
-.step.ok{background:rgba(46,204,113,.22);color:var(--green);border:1px solid var(--green)}
-.step.no{background:rgba(231,76,60,.25);color:#ff6b6b;border:1px solid #ff6b6b}
-.ctrl{background:var(--card);padding:15px;border-radius:20px}
-.inp{width:100%;background:var(--bg);border:1px solid rgba(255,255,255,.1);color:#fff;padding:12px;border-radius:12px;font-size:16px;font-weight:800;margin-bottom:10px;text-align:center}
-.btn-play{width:100%;padding:14px;border-radius:14px;border:none;background:var(--grad);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
-.btn-cash{width:100%;padding:14px;border-radius:14px;border:none;background:var(--gold);color:#121420;font-size:15px;font-weight:900;margin-top:8px;display:none;cursor:pointer}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#161927;display:flex;justify-content:space-around;padding:10px 8px;border-top:1px solid rgba(255,255,255,.06);z-index:150}
-.nav-t{color:var(--muted);font-size:13px;font-weight:700;padding:8px 14px;border-radius:14px;cursor:pointer}
-.nav-t.active{background:var(--card2);color:#fff}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KUZIQ PLAY</title>
+    <!-- Правильный официальный скрипт Telegram -->
+    <script src="https://telegram.org"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
-<script>
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) tg.expand();
+<body>
 
-let online = 6381;
-setInterval(() => {
-  online += Math.floor(Math.random() * 11) - 5;
-  document.getElementById('onlineVal').innerText = online.toLocaleString('ru-RU');
-}, 2800);
+    <header class="header">
+        <div class="logo-block">
+            <span class="logo-text">Rub<span class="logo-accent">UP</span></span>
+            <span class="online-badge"><span class="dot"></span> 6 381</span>
+        </div>
 
-const liveData = [{a:'🐺',n:'Franch',w:967},{a:'🦊',n:'Продлим',w:4697},{a:'🐮',n:'Kuzik',w:540},{a:'🦁',n:'Alex',w:1280}];
-const liveRow = document.getElementById('liveRow');
-function pushLive(x) {
-  const el = document.createElement('div');
-  el.className = 'live-card';
-  const ava = document.createElement('div'); ava.className = 'live-ava'; ava.innerText = x.a;
-  const info = document.createElement('div');
-  const nick = document.createElement('div'); nick.className = 'live-nick'; nick.innerText = x.n;
-  const sum = document.createElement('div'); sum.className = 'live-sum'; sum.innerText = x.w.toLocaleString('ru-RU') + ' ⭐';
-  info.appendChild(nick); info.appendChild(sum); el.appendChild(ava); el.appendChild(info);
-  liveRow.insertBefore(el, liveRow.children[1]);
-  if (liveRow.children.length > 7) liveRow.removeChild(liveRow.lastChild);
-}
-liveData.forEach(pushLive);
-setInterval(() => {
-  const r = liveData[Math.floor(Math.random() * liveData.length)];
-  pushLive({a:r.a, n:r.n, w:Math.floor(80 + Math.random() * 2400)});
-}, 4000);
+        <div class="balance-block">
+            <div class="stars-pill">
+                <span class="star-icon">⭐</span>
+                <span id="user-balance">0</span>
+            </div>
+            <button class="btn-topup" onclick="openTopUp()">Пополнить</button>
+        </div>
+    </header>
 
-const BIN_ID = '6b31460220bef432c74838a8';
-const MASTER_KEY = '$2a$10$kXSbvehsAmimlPEejVVoc.YLWMUaUlY44EhogpfOAFAPa9OgNzBfS';
-const API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+    <div class="live-strip">
+        <div class="live-tag">● LIVE</div>
+        <div class="live-items">
+            <div class="live-card"><span>Franch</span> <b>967 ⭐</b></div>
+            <div class="live-card"><span>Продлим</span> <b>4 697 ⭐</b></div>
+            <div class="live-card"><span>Kuziq</span> <b>1 500 ⭐</b></div>
+        </div>
+    </div>
 
-const uid = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest');
-let bal = 0;
-let db = { users: {}, txs: [] };
+    <!-- Главный экран -->
+    <main id="lobby-screen">
+        <!-- Баннер с фоновой картинкой img/banner.png -->
+        <div class="tournament-banner" style="background-image: linear-gradient(90deg, rgba(16,28,78,0.92) 45%, rgba(16,28,78,0.2)), url('img/banner.png');">
+            <div class="banner-info">
+                <h2>ЗИМНИЙ ТУРНИР</h2>
+                <p>3 000 NFT на 3 млн ⭐</p>
+                <button class="btn-banner" onclick="openGame('cow')">К турниру ›</button>
+            </div>
+        </div>
 
-async function initCloud() {
-  try {
-    const res = await fetch(API_URL + '/latest', { headers: { 'X-Master-Key': MASTER_KEY } });
-    const json = await res.json();
-    db = json.record || { users: {}, txs: [] };
-    if (!db.users) db.users = {};
-    if (!db.txs) db.txs = [];
-    bal = parseFloat(db.users[uid]) || 0;
+        <h3 class="section-title">Игры</h3>
+        <div class="games-grid">
+            <!-- Карточка Апгрейд с картинкой img/upgrade.png -->
+            <div class="game-card" style="background-image: url('img/upgrade.png');" onclick="openGame('upgrade')">
+                <span class="players-count">● 1 306 играют</span>
+                <h4>Апгрейд</h4>
+            </div>
 
-    const p = new URLSearchParams(window.location.search);
-    const addS = parseFloat(p.get('add_stars')), tx = p.get('tx');
-    if (addS > 0 && tx && !db.txs.includes(tx)) {
-      bal += addS; db.txs.push(tx); await saveBal();
-      alert('✅ Начислено ' + addS + ' ⭐!');
-    } else {
-      document.getElementById('balVal').innerText = Math.floor(bal);
-    }
-  } catch (e) { document.getElementById('balVal').innerText = Math.floor(bal); }
-}
+            <!-- Карточка Коровка с картинкой img/cow.png -->
+            <div class="game-card" style="background-image: url('img/cow.png');" onclick="openGame('cow')">
+                <span class="players-count">● 763 играют</span>
+                <h4>Коровка</h4>
+            </div>
+        </div>
+    </main>
 
-async function saveBal() {
-  document.getElementById('balVal').innerText = Math.floor(bal);
-  db.users[uid] = +(bal.toFixed(2));
-  try {
-    await fetch(API_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
-      body: JSON.stringify(db)
-    });
-  } catch (e) {}
-}
-initCloud();
+    <!-- Полноценная игра «Коровка» по шагам -->
+    <section id="game-cow-screen" class="hidden">
+        <div class="game-header">
+            <button class="btn-back" onclick="backToLobby()">← Назад</button>
+            <h3>🐮 Коровка</h3>
+        </div>
 
-function openModal(id) { closeModals(); document.getElementById(id).classList.add('active'); }
-function closeModals() {
-  clearInterval(rktT); flying = false; cowOn = false;
-  document.getElementById('cashBtn').style.display = 'none';
-  document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
-}
-function goPay(amt) {
-  const url = amt === 'custom' ? 'https://t.me/Kuziq_bot?start=pay_custom' : 'https://t.me/Kuziq_bot?start=pay_' + amt;
-  if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); tg.close(); } else { window.open(url, '_blank'); }
-}
+        <!-- Полосы дороги -->
+        <div class="road-container" id="road-steps">
+            <div class="road-lane" data-step="1"><span>x1.2</span><div class="cow-avatar">🐮</div></div>
+            <div class="road-lane" data-step="2"><span>x1.5</span></div>
+            <div class="road-lane" data-step="3"><span>x2.0</span></div>
+            <div class="road-lane" data-step="4"><span>x3.0</span></div>
+            <div class="road-lane" data-step="5"><span>x5.0</span></div>
+        </div>
 
-let rktT = null, mult = 1, flying = false, betVal = 0, deg = 0, cowOn = false, step = 0;
-const cowMults = [1.25, 1.6, 2.1, 3.0, 5.0];
+        <div id="cow-status" class="status-text">Выберите ставку и нажмите «Начать»</div>
 
-function openGame(type) {
-  openModal('gameModal');
-  const t = document.getElementById('gTitle'), s = document.getElementById('gStage'), b = document.getElementById('actBtn');
-  b.disabled = false; s.innerHTML = '';
-  if (type === 'upgrade') {
-    t.innerText = 'Апгрейд';
-    const w = document.createElement('div'); w.className = 'w-wrap';
-    const ptr = document.createElement('div'); ptr.className = 'ptr';
-    const whl = document.createElement('div'); whl.className = 'wheel'; whl.id = 'whl';
-    const win = document.createElement('div'); win.className = 'w-in'; win.innerText = 'x2 (48%)';
-    const st = document.createElement('div'); st.id = 'uSt'; st.style.marginTop = '8px'; st.innerText = 'Попади в зеленую зону!';
-    whl.appendChild(win); w.appendChild(ptr); w.appendChild(whl); s.appendChild(w); s.appendChild(st);
-    b.innerText = 'Улучшить'; b.onclick = playUpg;
-  } else if (type === 'cow') {
-    t.innerText = 'Коровка';
-    const cow = document.createElement('div'); cow.id = 'cow'; cow.style.fontSize = '48px'; cow.innerText = '🐮';
-    const rd = document.createElement('div'); rd.className = 'road';
-    cowMults.forEach((m, i) => { const sp = document.createElement('div'); sp.className = 'step'; sp.id = 's' + i; sp.innerText = 'x' + m; rd.appendChild(sp); });
-    const st = document.createElement('div'); st.id = 'cSt'; st.innerText = 'Переведи коровку через дорогу!';
-    s.appendChild(cow); s.appendChild(rd); s.appendChild(st);
-    b.innerText = 'Сделать шаг'; b.onclick = playCow;
-  } else if (type === 'rocket') {
-    t.innerText = 'Краш';
-    const rkt = document.createElement('div'); rkt.id = 'rkt'; rkt.style.fontSize = '56px'; rkt.innerText = '🚀';
-    const md = document.createElement('div'); md.id = 'mDisp'; md.style.fontSize = '42px'; md.style.fontWeight = '900'; md.style.color = '#ffcc33'; md.innerText = '1.00x';
-    const st = document.createElement('div'); st.id = 'rkSt'; st.innerText = 'Успей забрать!';
-    s.appendChild(rkt); s.appendChild(md); s.appendChild(st);
-    b.innerText = 'Старт'; b.onclick = playRkt;
-  } else {
-    t.innerText = 'Адвент';
-    const bx = document.createElement('div'); bx.id = 'box'; bx.style.fontSize = '66px'; bx.innerText = '🎁';
-    const st = document.createElement('div'); st.id = 'bSt'; st.style.marginTop = '10px'; st.innerText = 'Открой награду до x5!';
-    s.appendChild(bx); s.appendChild(st);
-    b.innerText = 'Открыть'; b.onclick = playBox;
-  }
-}
+        <div class="controls-box">
+            <div class="bet-inputs">
+                <button onclick="setBet(10)">10 ⭐</button>
+                <button onclick="setBet(20)">20 ⭐</button>
+                <button onclick="setBet(50)">50 ⭐</button>
+                <button onclick="setBet(100)">100 ⭐</button>
+            </div>
+            <input type="number" id="bet-amount" value="10" min="1">
+            
+            <button id="start-cow-btn" class="btn-action" onclick="startCowRound()">Начать игру</button>
+            <div id="active-round-btns" class="round-actions hidden">
+                <button class="btn-step" onclick="makeCowStep()">Шаг вперед 🐾</button>
+                <button class="btn-cashout" onclick="cashoutCow()">Забрать <span id="win-preview">0</span> ⭐</button>
+            </div>
+        </div>
+    </section>
 
-function getBet() {
-  const v = parseFloat(document.getElementById('betInp').value);
-  if (isNaN(v) || v <= 0) { alert('Введите ставку!'); return null; }
-  if (v > bal) { alert('Недостаточно звезд!'); openModal('payModal'); return null; }
-  return v;
-}
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="backToLobby()">🎮 Игры</button>
+        <button class="nav-item" onclick="openTopUp()">🎁 Кейсы</button>
+        <button class="nav-item" onclick="openTopUp()">⭐ Бонусы</button>
+    </nav>
 
-function playUpg() {
-  const v = getBet(); if (!v) return;
-  bal -= v; saveBal();
-  const b = document.getElementById('actBtn'); b.disabled = true;
-  const win = Math.random() < 0.48;
-  const ang = win ? (200 + Math.floor(Math.random() * 140)) : (20 + Math.floor(Math.random() * 150));
-  deg += 1440 + ang - (deg % 360);
-  document.getElementById('whl').style.transform = 'rotate(' + deg + 'deg)';
-  setTimeout(() => {
-    b.disabled = false;
-    if (win) { bal += v * 2; saveBal(); document.getElementById('uSt').innerText = '🎉 Победа! +' + (v * 2) + ' ⭐'; }
-    else { document.getElementById('uSt').innerText = 'Не повезло!'; }
-  }, 2450);
-}
-
-function playCow() {
-  const b = document.getElementById('actBtn'), cb = document.getElementById('cashBtn');
-  if (!cowOn) {
-    const v = getBet(); if (!v) return;
-    bal -= v; saveBal(); betVal = v; cowOn = true; step = 0;
-    for (let i = 0; i < 5; i++) document.getElementById('s' + i).className = 'step';
-    document.getElementById('cow').innerText = '🐮';
-    b.innerText = 'Шагнуть (x' + cowMults[0] + ')'; return;
-  }
-  if (Math.random() < 0.72) {
-    document.getElementById('s' + step).classList.add('ok');
-    const win = +(betVal * cowMults[step]).toFixed(2); step++;
-    if (step >= 5) {
-      bal += win; saveBal(); cowOn = false; cb.style.display = 'none';
-      b.innerText = 'Снова'; document.getElementById('cSt').innerText = '🏆 Финиш! +' + win + ' ⭐';
-    } else {
-      b.innerText = 'Шагнуть (x' + cowMults[step] + ')';
-      cb.style.display = 'block'; cb.innerText = 'Забрать ' + win + ' ⭐';
-      cb.onclick = () => { bal += win; saveBal(); cowOn = false; cb.style.display = 'none'; b.innerText = 'Сделать шаг'; document.getElementById('cSt').innerText = '✅ Забрали ' + win + ' ⭐'; };
-    }
-  } else {
-    document.getElementById('s' + step).classList.add('no');
-    document.getElementById('cow').innerText = '💥'; document.getElementById('cSt').innerText = 'Машина сбила!';
-    cowOn = false; cb.style.display = 'none'; b.innerText = 'Заново';
-  }
-}
-
-function playRkt() {
-  const b = document.getElementById('actBtn');
-  if (!flying) {
-    const v = getBet(); if (!v) return;
-    bal -= v; saveBal(); betVal = v; flying = true; mult = 1;
-    const crash = Math.random() < 0.15 ? 1.05 : +(1 + Math.random() * 4).toFixed(2);
-    b.innerText = 'Забрать'; document.getElementById('rkt').innerText = '🚀';
-    rktT = setInterval(() => {
-      mult = +(mult + 0.04).toFixed(2);
-      document.getElementById('mDisp').innerText = mult.toFixed(2) + 'x';
-      if (mult >= crash) { clearInterval(rktT); flying = false; document.getElementById('rkt').innerText = '💥'; b.innerText = 'Старт'; }
-    }, 100);
-  } else {
-    clearInterval(rktT); flying = false;
-    const win = +(betVal * mult).toFixed(2); bal += win; saveBal();
-    document.getElementById('rkSt').innerText = '🎉 Забрали ' + win + ' ⭐'; b.innerText = 'Старт';
-  }
-}
-
-function playBox() {
-  const v = getBet(); if (!v) return;
-  bal -= v; saveBal();
-  const m = [0.5, 0.5, 1, 1.5, 2, 5], r = m[Math.floor(Math.random() * m.length)], win = +(v * r).toFixed(2);
-  bal += win; saveBal();
-  document.getElementById('box').innerText = r >= 1 ? '🎉' : '🧸';
-  document.getElementById('bSt').innerText = 'Выпало x' + r + ' (' + win + ' ⭐)';
-}
-</script>
+    <script src="app.js"></script>
 </body>
 </html>
