@@ -1,0 +1,9 @@
+kuziqplay/
+├── index.html
+├── css/
+│   └── style.css
+└── js/
+    ├── config.js
+    ├── icons.js
+    ├── games.js
+    └── app.js
