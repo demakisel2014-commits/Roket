@@ -1,248 +1,271 @@
-const tg = window.Telegram.WebApp;
-tg.expand();
+const GAMES = {
+    rocketInterval: null,
+    smokeInterval: null,
 
-const BIN_ID = '6b31460220bef432c74838a8';
-const MASTER_KEY = 'ВСТАВЬТЕ_ВАШ_MASTER_KEY_СЮДА'; 
-const BOT_USERNAME = 'Kuziq_bot'; 
+    cleanup() {
+        if (this.rocketInterval) { clearInterval(this.rocketInterval); this.rocketInterval = null; }
+        if (this.smokeInterval) { clearInterval(this.smokeInterval); this.smokeInterval = null; }
+    },
 
-const user = tg.initDataUnsafe?.user || { id: 'test_user', first_name: 'Игрок' };
-const userId = String(user.id);
-
-let dbData = { users: {}, online: {} };
-let currentBalance = 100; // Стартовый баланс для теста
-
-async function loadUserData() {
-    updateBalanceUI();
-    if (MASTER_KEY === 'ВСТАВЬТЕ_ВАШ_MASTER_KEY_СЮДА') return;
-
-    try {
-        const res = await fetch(`https://jsonbin.io{BIN_ID}/latest`, {
-            headers: { 'X-Master-Key': MASTER_KEY }
+    spawnParticle(parent, x, y, color, size = 10, dy = -45) {
+        const p = document.createElement("div");
+        p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;background:${color};pointer-events:none;z-index:3;transition:all 0.65s ease-out;opacity:0.95;`;
+        parent.appendChild(p);
+        requestAnimationFrame(() => {
+            p.style.transform = `translate(${(Math.random() - 0.5) * 44}px, ${dy}px) scale(2.2)`;
+            p.style.opacity = "0";
         });
-        const json = await res.json();
-        dbData = json.record || { users: {}, online: {} };
+        setTimeout(() => p.remove(), 660);
+    },
 
-        if (!dbData.users[userId]) {
-            dbData.users[userId] = { name: user.first_name, stars: 50 };
-            await saveUserData();
-        }
-        currentBalance = dbData.users[userId].stars;
-        updateBalanceUI();
-    } catch (e) {
-        console.error('Ошибка БД:', e);
-    }
-}
+    // 1. ИГРА «КОРОВКА»
+    renderCow(container) {
+        let sessionMilk = 0;
+        const tapPower = 5;
 
-async function saveUserData() {
-    if (MASTER_KEY === 'ВСТАВЬТЕ_ВАШ_MASTER_KEY_СЮДА') return;
-    dbData.users[userId].stars = currentBalance;
-    try {
-        await fetch(`https://jsonbin.io{BIN_ID}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Master-Key': MASTER_KEY
-            },
-            body: JSON.stringify(dbData)
+        container.innerHTML = `
+            <div style="text-align:center;">
+                <span class="section-subtitle">Нажимай на коровку, чтобы собирать звёзды</span>
+                <h3 style="margin-top:10px; font-size:22px;">Собрано: <span id="cow-session" style="color:var(--gold-star);">0</span></h3>
+            </div>
+            <div class="cow-tap-zone" id="cow-tap-btn" style="box-shadow:0 0 35px rgba(244,114,182,0.35);">
+                ${ICONS.cow}
+            </div>
+            <div style="width:100%;">
+                <button class="game-action-btn success" id="cow-collect-btn">Забрать на баланс (+0)</button>
+            </div>
+        `;
+
+        const tapBtn = document.getElementById("cow-tap-btn");
+        const sessionEl = document.getElementById("cow-session");
+        const collectBtn = document.getElementById("cow-collect-btn");
+
+        tapBtn.addEventListener("click", (e) => {
+            sessionMilk += tapPower;
+            sessionEl.textContent = sessionMilk;
+            collectBtn.textContent = `Забрать на баланс (+${sessionMilk})`;
+            haptic("light");
+
+            const rect = tapBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Брызги молока и золотые искры
+            for (let i = 0; i < 4; i++) {
+                this.spawnParticle(tapBtn, x, y, i % 2 === 0 ? "#ffffff" : "#fbbf24", 8, -50);
+            }
+
+            const plus = document.createElement("div");
+            plus.className = "floating-plus";
+            plus.textContent = `+${tapPower}`;
+            plus.style.left = `${x - 14}px`;
+            plus.style.top = `${y - 16}px`;
+            tapBtn.appendChild(plus);
+            setTimeout(() => plus.remove(), 750);
         });
-    } catch (e) {
-        console.error('Ошибка сохранения:', e);
+
+        collectBtn.addEventListener("click", () => {
+            if (sessionMilk <= 0) {
+                showToast("Сначала накликай немного звёзд!", "warn");
+                return;
+            }
+            addStars(sessionMilk, "Игра «Коровка»");
+            recordGamePlayed("cow");
+            showToast(`Получено +${sessionMilk} звёзд!`, "success");
+            sessionMilk = 0;
+            sessionEl.textContent = "0";
+            collectBtn.textContent = "Забрать на баланс (+0)";
+            haptic("medium");
+        });
+    },    // 2. ИГРА «РАКЕТА» С ДЫМОМ ИЗ СОПЛА
+    renderRocket(container) {
+        let isFlying = false;
+        let multiplier = 1.00;
+        const entryPoints = 100;
+        let crashPoint = 1.00;
+
+        container.innerHTML = `
+            <div class="rocket-sky" id="rocket-sky-box">
+                <div class="rocket-multiplier" id="rocket-mult">1.00x</div>
+                <div class="rocket-craft" id="rocket-ship">${ICONS.rocket}</div>
+            </div>
+            <div style="width:100%; text-align:center; margin:12px 0;">
+                <span style="font-size:13px; color:var(--text-muted);">Игровые очки раунда: <b style="color:#fff;">${entryPoints} звёзд</b></span>
+            </div>
+            <button class="game-action-btn" id="rocket-main-btn">Запустить ракету (100)</button>
+        `;
+
+        const skyEl = document.getElementById("rocket-sky-box");
+        const multEl = document.getElementById("rocket-mult");
+        const shipEl = document.getElementById("rocket-ship");
+        const btnEl = document.getElementById("rocket-main-btn");
+
+        btnEl.addEventListener("click", () => {
+            if (!isFlying) {
+                if (state.stars < entryPoints) {
+                    showToast("Недостаточно звёзд! Нажмите + в шапке.", "warn");
+                    return;
+                }
+                spendStars(entryPoints, "Старт в игре «Ракета»");
+                recordGamePlayed("rocket");
+
+                isFlying = true;
+                multiplier = 1.00;
+                crashPoint = Number((1.25 + Math.random() * 3.6).toFixed(2));
+                multEl.style.color = "#38bdf8";
+                btnEl.className = "game-action-btn success";
+                btnEl.textContent = `Забрать (${entryPoints})`;
+                haptic("medium");
+
+                // Генератор дыма и огня из сопла ракеты
+                this.smokeInterval = setInterval(() => {
+                    const shipRect = shipEl.getBoundingClientRect();
+                    const skyRect = skyEl.getBoundingClientRect();
+                    const sx = shipRect.left - skyRect.left + 14;
+                    const sy = shipRect.top - skyRect.top + 48;
+                    this.spawnParticle(skyEl, sx, sy, "rgba(226, 232, 240, 0.75)", 14, 35);
+                    this.spawnParticle(skyEl, sx + 6, sy - 4, "#f97316", 7, 25);
+                }, 65);
+
+                this.rocketInterval = setInterval(() => {
+                    multiplier = Number((multiplier + 0.04).toFixed(2));
+                    multEl.textContent = `${multiplier.toFixed(2)}x`;
+                    const currentReward = Math.floor(entryPoints * multiplier);
+                    btnEl.textContent = `Забрать (+${currentReward})`;
+
+                    const offset = Math.min((multiplier - 1) * 44, 132);
+                    const shakeY = Math.sin(Date.now() / 40) * 2;
+                    shipEl.style.transform = `translate(${offset * 1.45}px, ${-offset + shakeY}px) rotate(18deg)`;
+
+                    if (multiplier >= crashPoint) {
+                        this.cleanup();
+                        isFlying = false;
+                        multEl.style.color = "#f43f5e";
+                        multEl.textContent = `Улетела на ${crashPoint.toFixed(2)}x`;
+                        btnEl.className = "game-action-btn";
+                        btnEl.textContent = "Запустить снова (100)";
+                        shipEl.style.transform = "translate(0px, 0px)";
+                        haptic("heavy");
+                    }
+                }, 85);
+            } else {
+                this.cleanup();
+                isFlying = false;
+                const winAmount = Math.floor(entryPoints * multiplier);
+                addStars(winAmount, `Ракета (${multiplier.toFixed(2)}x)`);
+                showToast(`Успех! Получено +${winAmount} звёзд (${multiplier.toFixed(2)}x)`, "success");
+                multEl.style.color = "#10b981";
+                btnEl.className = "game-action-btn";
+                btnEl.textContent = "Запустить снова (100)";
+                shipEl.style.transform = "translate(0px, 0px)";
+                haptic("medium");
+            }
+        });
+    },
+
+    // 3. ИГРА «АПГРЕЙД»
+    renderUpgrade(container) {
+        let selectedChance = 50;
+        const cost = 150;
+
+        const updateView = () => {
+            const reward = Math.floor(cost * (100 / selectedChance) * 0.9);
+            container.innerHTML = `
+                <div style="text-align:center;">
+                    <span class="section-subtitle">Уровень кристалла: <b style="color:var(--cyan-accent);">Ур. ${state.artifactLevel}</b></span>
+                </div>
+                <div class="upgrade-ring-wrap" id="upg-stage" style="filter:drop-shadow(0 0 22px rgba(168,85,247,0.45));">
+                    <div class="upgrade-center-art">${ICONS.upgrade}</div>
+                </div>
+                <div style="text-align:center; font-size:13px; color:var(--text-muted);">
+                    Стоимость: <b style="color:#fff;">${cost}</b> • Награда: <b style="color:var(--gold-star);">+${reward}</b>
+                </div>
+                <div class="chance-pills">
+                    <button class="chance-pill ${selectedChance === 75 ? 'active' : ''}" data-ch="75">75% Шанс</button>
+                    <button class="chance-pill ${selectedChance === 50 ? 'active' : ''}" data-ch="50">50% Шанс</button>
+                    <button class="chance-pill ${selectedChance === 25 ? 'active' : ''}" data-ch="25">25% Шанс</button>
+                </div>
+                <button class="game-action-btn" id="btn-do-upgrade">Улучшить артефакт (${cost})</button>
+            `;
+
+            container.querySelectorAll(".chance-pill").forEach(pill => {
+                pill.addEventListener("click", () => {
+                    selectedChance = Number(pill.dataset.ch);
+                    updateView();
+                });
+            });
+
+            document.getElementById("btn-do-upgrade").addEventListener("click", () => {
+                if (state.stars < cost) {
+                    showToast("Недостаточно звёзд для апгрейда!", "warn");
+                    return;
+                }
+                spendStars(cost, "Попытка апгрейда");
+                recordGamePlayed("upgrade");
+
+                if (Math.random() * 100 <= selectedChance) {
+                    state.artifactLevel += 1;
+                    addStars(reward, `Успешный апгрейд (Ур. ${state.artifactLevel})`);
+                    showToast(`Апгрейд успешен! Артефакт Ур. ${state.artifactLevel} (+${reward})`, "success");
+                    haptic("medium");
+                } else {
+                    showToast("Энергия рассеялась! Попробуйте ещё раз.", "info");
+                    haptic("light");
+                }
+                saveState();
+                updateView();
+            });
+        };
+        updateView();
+    },
+
+    // 4. ИГРА «КЕЙСЫ»
+    renderCases(container) {
+        const caseCost = 200;
+        const rewardsPool =;
+
+        container.innerHTML = `
+            <div style="text-align:center;">
+                <span class="section-subtitle">Бесплатный космический бокс</span>
+                <h3 style="margin-top:8px;">Испытай удачу</h3>
+            </div>
+            <div class="case-showcase" id="case-box-art" style="filter:drop-shadow(0 12px 24px rgba(124,58,237,0.5));">${ICONS.cases}</div>
+            <div class="case-loot-grid">
+                <div class="loot-item">Обычный<b>100 - 150</b></div>
+                <div class="loot-item">Редкий<b>250 - 350</b></div>
+                <div class="loot-item">Легенда<b>500 - 800</b></div>
+            </div>
+            <button class="game-action-btn" id="btn-open-case">Открыть кейс (${caseCost})</button>
+        `;
+
+        const boxArt = document.getElementById("case-box-art");
+        const openBtn = document.getElementById("btn-open-case");
+
+        openBtn.addEventListener("click", () => {
+            if (state.stars < caseCost) {
+                showToast("Недостаточно звёзд! Нажмите + в шапке.", "warn");
+                return;
+            }
+            spendStars(caseCost, "Открытие кейса");
+            recordGamePlayed("cases");
+            state.casesOpened += 1;
+
+            openBtn.disabled = true;
+            boxArt.classList.add("shake");
+            haptic("medium");
+
+            setTimeout(() => {
+                boxArt.classList.remove("shake");
+                openBtn.disabled = false;
+                for (let i = 0; i < 8; i++) {
+                    this.spawnParticle(boxArt, 70, 70, "#fbbf24", 10, -60);
+                }
+                const prize = rewardsPool[Math.floor(Math.random() * rewardsPool.length)];
+                addStars(prize, "Награда из кейса");
+                showToast(`Из кейса выпало +${prize} звёзд!`, "success");
+                haptic("heavy");
+                saveState();
+            }, 900);
+        });
     }
-}
-
-function updateBalanceUI() {
-    document.getElementById('user-balance').innerText = currentBalance;
-}
-
-function openTopUp() {
-    tg.showConfirm(
-        'Перейти в Kuziq_bot для пополнения баланса через Telegram Stars?',
-        (confirmed) => {
-            if (confirmed) tg.openTelegramLink(`https://t.me{BOT_USERNAME}?start=pay`);
-        }
-    );
-}
-
-// НАВИГАЦИЯ ПО ВСЕМ 4 ИГРАМ
-function openGame(gameName) {
-    document.getElementById('lobby-screen').classList.add('hidden');
-    document.querySelectorAll('.game-screen').forEach(el => el.classList.add('hidden'));
-    document.getElementById(`game-${gameName}-screen`).classList.remove('hidden');
-}
-
-function backToLobby() {
-    if (rocketInterval) clearInterval(rocketInterval);
-    document.querySelectorAll('.game-screen').forEach(el => el.classList.add('hidden'));
-    document.getElementById('lobby-screen').classList.remove('hidden');
-}
-
-function setBet(inputId, amount) {
-    document.getElementById(inputId).value = amount;
-}
-
-// ================= 1. ИГРА КОРОВКА =================
-const multipliers = [1.2, 1.5, 2.0, 3.0, 5.0];
-let currentStep = 0;
-let cowBet = 0;
-
-function resetRoad() {
-    const lanes = document.querySelectorAll('.road-lane');
-    lanes.forEach((lane, idx) => {
-        lane.classList.remove('passed', 'crashed');
-        lane.innerHTML = `<span>x${multipliers[idx]}</span>` + (idx === 0 ? '<div class="cow-avatar">🐮</div>' : '');
-    });
-}
-
-async function startCowRound() {
-    const bet = parseInt(document.getElementById('cow-bet').value);
-    if (isNaN(bet) || bet <= 0) return tg.showAlert('Введите ставку!');
-    if (bet > currentBalance) return tg.showAlert('Недостаточно звезд!');
-
-    currentBalance -= bet;
-    cowBet = bet;
-    currentStep = 0;
-    updateBalanceUI();
-    await saveUserData();
-
-    resetRoad();
-    document.getElementById('start-cow-btn').classList.add('hidden');
-    document.getElementById('active-round-btns').classList.remove('hidden');
-    document.getElementById('win-preview').innerText = cowBet;
-    document.getElementById('cow-status').innerText = 'Нажмите «Шаг вперед»!';
-}
-
-async function makeCowStep() {
-    const lanes = document.querySelectorAll('.road-lane');
-    if (Math.random() < 0.65) {
-        lanes[currentStep].classList.add('passed');
-        lanes[currentStep].innerHTML = `<span>x${multipliers[currentStep]}</span><div>✅</div>`;
-        const win = Math.floor(cowBet * multipliers[currentStep]);
-        document.getElementById('win-preview').innerText = win;
-        currentStep++;
-
-        if (currentStep < lanes.length) {
-            lanes[currentStep].innerHTML = `<span>x${multipliers[currentStep]}</span><div class="cow-avatar">🐮</div>`;
-            document.getElementById('cow-status').innerText = `Успех! Выигрыш: ${win} ⭐`;
-        } else {
-            await cashoutCow();
-        }
-    } else {
-        lanes[currentStep].classList.add('crashed');
-        lanes[currentStep].innerHTML = `<span>x${multipliers[currentStep]}</span><div class="cow-avatar">💥</div>`;
-        document.getElementById('cow-status').innerText = `Сгорело ${cowBet} ⭐!`;
-        document.getElementById('active-round-btns').classList.add('hidden');
-        document.getElementById('start-cow-btn').classList.remove('hidden');
-    }
-}
-
-async function cashoutCow() {
-    const mult = currentStep > 0 ? multipliers[currentStep - 1] : 1;
-    const win = Math.floor(cowBet * mult);
-    currentBalance += win;
-    updateBalanceUI();
-    await saveUserData();
-    document.getElementById('cow-status').innerText = `Вы забрали ${win} ⭐!`;
-    document.getElementById('active-round-btns').classList.add('hidden');
-    document.getElementById('start-cow-btn').classList.remove('hidden');
-}
-
-// ================= 2. ИГРА АПГРЕЙД =================
-let selectedUpgMult = 2.0;
-let selectedUpgChance = 48;
-
-function selectUpgMult(mult, chance) {
-    selectedUpgMult = mult;
-    selectedUpgChance = chance;
-    document.getElementById('upg-chance-display').innerText = chance + '%';
-    document.getElementById('upg-mult-display').innerText = `Множитель x${mult.toFixed(2)}`;
-}
-
-async function playUpgrade() {
-    const bet = parseInt(document.getElementById('upg-bet').value);
-    if (isNaN(bet) || bet <= 0) return tg.showAlert('Введите ставку!');
-    if (bet > currentBalance) return tg.showAlert('Недостаточно звезд!');
-
-    currentBalance -= bet;
-    updateBalanceUI();
-
-    const roll = Math.random() * 100;
-    const statusEl = document.getElementById('upg-status');
-
-    if (roll <= selectedUpgChance) {
-        const win = Math.floor(bet * selectedUpgMult);
-        currentBalance += win;
-        statusEl.innerText = `Успех! Вы выиграли ${win} ⭐`;
-        statusEl.style.color = '#2ce886';
-    } else {
-        statusEl.innerText = `Неудача! Ставка ${bet} ⭐ сгорела`;
-        statusEl.style.color = '#ff4d4d';
-    }
-    updateBalanceUI();
-    await saveUserData();
-}
-
-// ================= 3. ИГРА РАКЕТА =================
-let rocketInterval = null;
-let rocketMult = 1.00;
-let rocketBet = 0;
-
-async function startRocket() {
-    const bet = parseInt(document.getElementById('rocket-bet').value);
-    if (isNaN(bet) || bet <= 0) return tg.showAlert('Введите ставку!');
-    if (bet > currentBalance) return tg.showAlert('Недостаточно звезд!');
-
-    currentBalance -= bet;
-    rocketBet = bet;
-    rocketMult = 1.00;
-    updateBalanceUI();
-    await saveUserData();
-
-    document.getElementById('rocket-start-btn').classList.add('hidden');
-    document.getElementById('rocket-cashout-btn').classList.remove('hidden');
-    document.getElementById('rocket-status').innerText = 'Ракета летит...';
-    document.getElementById('rocket-icon').innerText = '🚀';
-
-    // Точка взрыва от 1.10 до 4.50
-    const crashPoint = +(1.1 + Math.random() * 3.4).toFixed(2);
-
-    rocketInterval = setInterval(() => {
-        rocketMult = +(rocketMult + 0.05).toFixed(2);
-        document.getElementById('rocket-mult').innerText = `x${rocketMult.toFixed(2)}`;
-        document.getElementById('rocket-win-val').innerText = Math.floor(rocketBet * rocketMult);
-
-        if (rocketMult >= crashPoint) {
-            clearInterval(rocketInterval);
-            document.getElementById('rocket-icon').innerText = '💥';
-            document.getElementById('rocket-status').innerText = `Взрыв на x${rocketMult}! Ставка сгорела.`;
-            document.getElementById('rocket-cashout-btn').classList.add('hidden');
-            document.getElementById('rocket-start-btn').classList.remove('hidden');
-        }
-    }, 150);
-}
-
-async function cashoutRocket() {
-    clearInterval(rocketInterval);
-    const win = Math.floor(rocketBet * rocketMult);
-    currentBalance += win;
-    updateBalanceUI();
-    await saveUserData();
-
-    document.getElementById('rocket-status').innerText = `Вы успели забрать ${win} ⭐!`;
-    document.getElementById('rocket-cashout-btn').classList.add('hidden');
-    document.getElementById('rocket-start-btn').classList.remove('hidden');
-}
-
-// ================= 4. ИГРА КЕЙСЫ =================
-async function openCase(price, minWin, maxWin) {
-    if (price > currentBalance) return tg.showAlert('Недостаточно звезд для открытия!');
-    currentBalance -= price;
-
-    const reward = Math.floor(Math.random() * (maxWin - minWin + 1)) + minWin;
-    currentBalance += reward;
-    updateBalanceUI();
-    await saveUserData();
-
-    document.getElementById('case-status').innerText = `🎉 Вам выпало: ${reward} ⭐!`;
-}
-
-loadUserData();
+};
